@@ -55,7 +55,16 @@ class HttpServer(
         synchronized(stateLock) {
             if (acceptThread != null) return
             stopped = false
-            val thread = Thread({ runServer() }, "dropfile-server")
+            val thread = Thread({
+                try {
+                    runServer()
+                } catch (t: Throwable) {
+                    try {
+                        onError?.invoke(t.message ?: "Server error")
+                    } catch (_: Throwable) {
+                    }
+                }
+            }, "dropfile-server")
             thread.isDaemon = true
             acceptThread = thread
             thread.start()
@@ -239,7 +248,9 @@ private class Connection(
                 }
                 if (!handleHttpRequest(head)) break
             }
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
+            // Never let a connection thread die with an uncaught error: on Android
+            // that takes the whole app process down.
         } finally {
             cleanup()
         }
@@ -408,7 +419,11 @@ private class Connection(
             )
             val response = engine.handle(request)
             return sendResponse(response, keepAlive = head.keepAlive)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            try {
+                respondInternalError()
+            } catch (_: Throwable) {
+            }
             return false
         } finally {
             try {
@@ -505,6 +520,12 @@ private class Connection(
             sendResponse(response, keepAlive = false)
         } catch (_: Exception) {
         }
+    }
+
+    private fun respondInternalError() {
+        val response = DropFileHttp.text(500, "Internal Server Error")
+        DropFileHttp.applySecurityHeaders(response)
+        sendResponse(response, keepAlive = false)
     }
 
     // --- HTTP responses ------------------------------------------------------
@@ -631,9 +652,9 @@ private class Connection(
                     }
                 }
             }
-        } catch (e: InterruptedException) {
+        } catch (_: InterruptedException) {
             // Connection closed.
-        } catch (e: Exception) {
+        } catch (_: Throwable) {
             closeSocket()
         }
     }

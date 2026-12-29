@@ -136,7 +136,9 @@ object DropFileMessages {
         return if (lang == "fa") "$shown مگابایت" else "$shown MB"
     }
 
-    private val placeholder = Regex("\\{(\\w+)}")
+    // Escaped closing brace matters: Android's ICU regex (unlike the desktop JVM)
+    // rejects a literal "}" that does not close a quantifier.
+    private val placeholder = Regex("\\{(\\w+)\\}")
 
     /** Translates `key` for `lang`, replacing `{name}` placeholders. */
     fun t(lang: String, key: String, params: Map<String, Any?> = emptyMap()): String {
