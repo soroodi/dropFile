@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="dropFile">
+  <defs>
+    <linearGradient id="az-bg" x1="40" y1="12" x2="476" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1E7BFF"/>
+      <stop offset=".52" stop-color="#0E93F3"/>
+      <stop offset="1" stop-color="#0CC4B2"/>
+    </linearGradient>
+    <linearGradient id="az-drop" x1="256" y1="132" x2="256" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E3F5FF"/>
+    </linearGradient>
+    <radialGradient id="az-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(126 44) rotate(48) scale(360)">
+      <stop stop-color="#FFFFFF" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="az-shadow" x="-30%" y="-30%" width="160%" height="165%">
+      <feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#053A8C" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#az-bg)"/>
+  <rect width="512" height="512" fill="url(#az-glow)"/>
+  <g transform="translate(256 262) scale(.8) translate(-256 -266)">
+    <g filter="url(#az-shadow)">
+      <path d="M256 112c-15 0-28 8-41 21-29 28-89 93-89 159 0 78 52 130 130 130s130-52 130-130c0-66-60-131-89-159-13-13-26-21-41-21Z" fill="url(#az-drop)"/>
+    </g>
+    <path d="M256 326V220m0 0-41 41m41-41 41 41" fill="none" stroke="#0C86EC" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

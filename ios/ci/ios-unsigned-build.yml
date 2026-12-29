@@ -1,0 +1,49 @@
+# Builds an unsigned dropFile Host (.ipa) on a GitHub-hosted macOS runner, for
+# people who do not own a Mac. Copy this file to `.github/workflows/` in your
+# repository, push, then run the "Build dropFile Host (unsigned iOS app)"
+# workflow from the Actions tab and download the `DropFileHost-unsigned-ipa`
+# artifact. Install the .ipa with Sideloadly / AltStore using your Apple ID
+# (free accounts: the app expires after 7 days; paid developer account: 1 year).
+name: Build dropFile Host (unsigned iOS app)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project ios/DropFileHost/DropFileHost.xcodeproj \
+            -scheme DropFileHost \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package .ipa
+        run: |
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/DropFileHost.app out/Payload/
+          cd out
+          zip -qr ../DropFileHost-unsigned.ipa Payload
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DropFileHost-unsigned-ipa
+          path: DropFileHost-unsigned.ipa
+          if-no-files-found: error

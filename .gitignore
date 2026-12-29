@@ -1,0 +1,15 @@
+node_modules/
+uploads/
+localsend-main/
+*.log
+.DS_Store
+Thumbs.db
+tests/screenshots/
+tests/tmp/
+
+# iOS / Xcode
+ios/**/xcuserdata/
+ios/**/DerivedData/
+ios/build/
+*.xcuserstate
+*.ipa

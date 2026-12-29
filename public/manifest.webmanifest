@@ -1,0 +1,52 @@
+{
+  "id": "/",
+  "name": "dropFile — انتقال محلی فایل و متن | Local File & Text Transfer",
+  "short_name": "dropFile",
+  "description": "انتقال سریع و امن فایل و متن در شبکه محلی با QR و کد امنیتی، بدون اینترنت — Fast local file & text transfer with a QR code and security code, no internet.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f3f7fe",
+  "theme_color": "#1668e5",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ساخت اتاق | Create room",
+      "short_name": "ساخت اتاق | Create",
+      "description": "ساخت اتاق مشترک و نمایش QR و کد امنیتی — Create a shared room and show its QR & security code",
+      "url": "/send",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "پیوستن به اتاق | Join room",
+      "short_name": "پیوستن | Join",
+      "description": "اسکن QR یا وارد کردن کد اتاق — Scan the QR or enter the room code",
+      "url": "/receive",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
