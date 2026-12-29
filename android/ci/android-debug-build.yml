@@ -31,8 +31,13 @@ jobs:
       - name: Install Android platform 35
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          echo "sdkmanager: $sdkmanager"
+          if [ -n "$sdkmanager" ]; then
+            yes | "$sdkmanager" --licenses > /dev/null 2>&1 || true
+            "$sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          ls "$ANDROID_HOME/platforms"
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
