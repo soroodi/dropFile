@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">dropFile</string>
+    <string name="notification_channel_name">Hosting</string>
+    <string name="notification_channel_description">Keeps dropFile hosting while the app is in the background</string>
+    <string name="notification_title">dropFile is hosting</string>
+    <string name="notification_text">Open dropFile to see the QR code and share it with nearby devices</string>
+    <string name="notification_text_port">Hosting on port %1$d · open dropFile to show the QR code</string>
+    <string name="notification_stop">Stop hosting</string>
+    <string name="status_starting">Starting dropFile host…</string>
+    <string name="status_failed_title">Could not start the host</string>
+    <string name="status_retry">Try again</string>
+    <string name="status_stopped_title">Hosting stopped</string>
+    <string name="status_stopped_text">The dropFile host is not running. Start it again to keep sharing files and text.</string>
+    <string name="status_start">Start hosting</string>
+    <string name="status_load_error">The page could not be loaded.</string>
+    <string name="status_reload">Reload</string>
+    <string name="file_chooser_title">Select files</string>
+    <string name="external_open_failed">No app is available to open this link.</string>
+</resources>
