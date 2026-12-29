@@ -138,7 +138,7 @@ When the server starts it prints the local network addresses, marking the recomm
 If you do not want to use Windows, macOS or Linux as the host, the native **dropFile Host** app in [`ios/`](ios/README.md) runs the same dropFile server and web UI inside an iPhone (iOS 16+):
 
 - The iPhone creates the room and shows the QR code and security code; other devices simply open the link in a browser on the same Wi-Fi or on the iPhone's **Personal Hotspot** (`172.20.10.1:3000`).
-- The app is built with Xcode 15+ on a Mac; without a Mac, a ready workflow in `ios/ci/ios-unsigned-build.yml` (GitHub Actions macOS runner) builds an unsigned `.ipa` for Sideloadly/AltStore.
+- The app is built with Xcode 15+ on a Mac; without a Mac, a ready workflow in `ios/ci/ios-unsigned-build.yml` (GitHub Actions macOS runner) builds an unsigned `.ipa` for Sideloadly/AltStore — or for LiveContainer when a free Apple ID's three sideload slots are already full (see [ios/README.md](ios/README.md#if-the-free-apple-id-3-app-limit-is-full-livecontainer)).
 - iOS limitation: the server only runs while the app is in the foreground (the app keeps the screen awake while open), and like the Node version it uses plain local HTTP without end-to-end encryption.
 - Full details, architecture, LocalSend source usage, tests and troubleshooting are in [ios/README.md](ios/README.md).
 

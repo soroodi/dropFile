@@ -66,6 +66,29 @@ If you do not have a Mac:
 3. Download the `.ipa` and install it on your iPhone with **[Sideloadly](https://sideloadly.io/)** (available for Windows) or **AltStore**, signing with your own Apple ID. (Free Apple ID = 7-day validity; paid account = 1 year.) With a **free Apple ID** Apple allows at most **3 sideloaded apps installed at once per device** (and 10 new App IDs per 7 days), so if sideloading fails with `0xE8008021` / "maximum number of installed apps using a free developer profile", delete another sideloaded app first (see Troubleshooting).
 4. Alternatively open the project in Xcode on a rented/cloud Mac (e.g. Codemagic) and Run it.
 
+### If the free Apple ID 3-app limit is full: LiveContainer
+
+Apple limits a **free Apple ID to 3 sideloaded apps installed at once per device** (App Store apps do not count; a second free Apple ID does not add slots, because the device counts them). If Sideloadly reports `0xE8008021` / "This device has reached the maximum number of installed apps using a free developer profile", there are two ways forward:
+
+- **Paid route:** an Apple Developer Program membership ($99/year) removes both the 3-app limit and the 7-day expiry; sign the IPA with that account in Sideloadly or Xcode.
+- **Free route - LiveContainer** (open-source community tool): an app launcher that runs other IPAs *inside itself*, so guest apps do not take a free slot. LiveContainer itself still uses one slot (one of the existing sideloaded apps must be removed first), and its official docs **do not support Sideloadly** for installing LiveContainer - use [Impactor](https://github.com/khcrysalis/Impactor/releases) with the official `LiveContainer+SideStore.ipa` bundle (one slot for both), or AltStore 2.2.1+ with the standalone `LiveContainer.ipa` (AltStore + LiveContainer then take two slots).
+
+**dropFile inside LiveContainer (LiveContainer + SideStore bundle, one slot):**
+
+1. Delete one of the three sideloaded apps (or let one expire and delete it) to free a free-Apple-ID slot.
+2. On the computer, download the official `LiveContainer+SideStore.ipa` from the [LiveContainer releases](https://github.com/LiveContainer/LiveContainer/releases) and Impactor for your OS (on Windows, iTunes must be installed for the Apple device drivers).
+3. Connect the iPhone by USB and trust the computer. Open Impactor, sign in with the Apple ID, drag `LiveContainer+SideStore.ipa` into the window, keep **"Only Register Main Bundle"** selected (leave the pairing-file install enabled - it works over USB) and press **Install**.
+4. On the iPhone: **Settings → General → VPN & Device Management** → trust the Apple Account, then turn on **Developer Mode** (iOS 16+: Settings → Privacy & Security → Developer Mode, then restart).
+5. Install **LocalDevVPN** (free, App Store) and connect it. Open SideStore from the SideStore button at the top-left of LiveContainer's Apps page, sign in with the same Apple ID, open **My Apps** and tap **Refresh All**.
+6. Quit SideStore and open LiveContainer → **Settings → Import Certificate from SideStore**. If it reports that the certificate was not found, use SideStore → Settings → **Export Signing Certificate…**, then LiveContainer → Settings → **Import Certificate** and pick that file. Run **JIT-Less Mode Diagnose → Test JIT-Less Mode**; it must say **"JIT-Less Mode Test Passed"**.
+7. In LiveContainer tap **+** and import `DropFileHost-unsigned.ipa` (the unsigned CI artifact). Launch dropFile from LiveContainer and allow **Local Network** and **Camera** when asked - LiveContainer asks for these once on behalf of all guest apps.
+8. Every 7 days the free signature expires: connect LocalDevVPN → SideStore → **Refresh All** to renew LiveContainer (all guest apps inside it use the same certificate). Do not delete LiveContainer between refreshes.
+
+Notes:
+
+- dropFile has **no app extensions, widgets or special entitlements**, which is what LiveContainer requires (extensions are not supported inside LiveContainer). It only uses a `WKWebView`, a loopback HTTP server on `127.0.0.1` and a LAN listener; if guests cannot open the page, check **Settings → Privacy & Security → Local Network → LiveContainer** and keep dropFile in the foreground.
+- LiveContainer, SideStore, Impactor and LocalDevVPN are independent community projects, not Apple software; download them only from their official GitHub releases and the App Store. Running dropFile inside LiveContainer has not been verified by this project yet - if anything fails, send the exact message.
+
 ---
 
 ## How to use
@@ -169,13 +192,16 @@ The script compiles all `Core/` files with the files in `ios/tests/` and covers 
 | Downloads on the iPhone do not work | Download links must open in Safari (the app does this automatically); if Safari still fails, use Preview. |
 | `http://127.0.0.1:3000` does not open in Safari | The server/app is not running anymore; reopen the dropFile app. |
 | The app stops opening after 7 days | With a free Apple ID the signature is valid for 7 days; Run again from Xcode (or use a paid Developer account). |
-| Sideloadly/AltStore: `0xE8008021 ApplicationVerificationFailed` — "This device has reached the maximum number of installed apps using a free developer profile" | Apple limits a free Apple ID to **3 sideloaded apps installed at once per device** (App Store apps do not count; a second free Apple ID does not lift this device limit). Delete one of the sideloaded apps listed in the error (or another sideloaded app you no longer need) and install again. A paid Apple Developer account removes the limit. |
+| Sideloadly/AltStore: `0xE8008021 ApplicationVerificationFailed` — "This device has reached the maximum number of installed apps using a free developer profile" | Apple limits a free Apple ID to **3 sideloaded apps installed at once per device** (App Store apps do not count; a second free Apple ID does not lift this device limit). Delete one of the sideloaded apps listed in the error (or another sideloaded app you no longer need) and install again. A paid Apple Developer account removes the limit; to keep more apps on a free account, run dropFile inside **LiveContainer** (see [If the free Apple ID 3-app limit is full: LiveContainer](#if-the-free-apple-id-3-app-limit-is-full-livecontainer)). |
+| Sideloadly cannot install LiveContainer (or the guest app crashes on launch) | LiveContainer's official docs do not support Sideloadly, 3uTools and similar tools for installing LiveContainer, and guest apps need JIT-less signing: install it with Impactor using `LiveContainer+SideStore.ipa` (or AltStore 2.2.1+ with `LiveContainer.ipa`), then import the certificate in LiveContainer → Settings and run **JIT-Less Mode Diagnose** until it passes. See [If the free Apple ID 3-app limit is full: LiveContainer](#if-the-free-apple-id-3-app-limit-is-full-livecontainer). |
+| LiveContainer: guests cannot open the page or the waiting page says "No local network address found" | Allow **Local Network** for LiveContainer (Settings → Privacy & Security → Local Network → LiveContainer), keep dropFile in the foreground, and reopen the room. |
 
 ---
 
 ## Limitations
 
 - The server only runs while the app is **in the foreground** (an iOS limitation; LocalSend has the same constraint).
+- With a **free Apple ID** only 3 sideloaded apps can be installed per device at once and each signature lasts 7 days; for more apps without a paid account, run dropFile inside LiveContainer (see the LiveContainer section above).
 - Local HTTP only (no built-in TLS); no end-to-end encryption, meant for trusted networks.
 - Without Wi-Fi or Personal Hotspot the iPhone gets no reachable IP for guests (cellular is not enough).
 - If ports 3000–3011 are all taken, a random port is chosen, but every address/QR is still built with that port.

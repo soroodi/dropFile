@@ -66,6 +66,29 @@
 3. فایل `.ipa` را دانلود کن و با **[Sideloadly](https://sideloadly.io/)** (نسخه ویندوز هم دارد) یا **AltStore** با Apple ID خودت روی آیفون نصب کن. (نسخه رایگان Apple ID = ۷ روز اعتبار؛ با حساب پولی ۱ سال.) با **Apple ID رایگان** اپل حداکثر **۳ اپ sideload شده به‌صورت هم‌زمان روی هر دستگاه** را اجازه می‌دهد (و ۱۰ App ID جدید در هر ۷ روز)؛ اگر نصب با خطای `0xE8008021` / «maximum number of installed apps using a free developer profile» رد شد، اول یک اپ sideload شده دیگر را حذف کن (بخش عیب‌یابی را ببین).
 4. یا همین پروژه را در Xcode روی یک مک اجاره‌ای/ابری (مثلاً Codemagic) باز و Run کن.
 
+### اگر سقف ۳ اپ Apple ID رایگان پر است: LiveContainer
+
+اپل با **Apple ID رایگان حداکثر ۳ اپ sideload شده را هم‌زمان روی هر دستگاه** اجازه می‌دهد (اپ‌های App Store حساب نمی‌شوند؛ Apple ID رایگان دوم جای خالی اضافه نمی‌کند چون شمارش روی خود دستگاه است). اگر Sideloadly خطای `0xE8008021` / «This device has reached the maximum number of installed apps using a free developer profile» داد، دو راه داری:
+
+- **راه پولی:** حساب Apple Developer Program (۹۹ دلار در سال) هم سقف ۳ اپ و هم اعتبار ۷ روزه را برمی‌دارد؛ IPA را با همان حساب در Sideloadly یا Xcode امضا کن.
+- **راه رایگان — LiveContainer** (ابزار متن‌باز و جامعه‌محور): یک اپ‌لانچر است که IPAهای دیگر را *داخل خودش* اجرا می‌کند، پس اپ‌های مهمان جایگاه رایگان نمی‌گیرند. خود LiveContainer یک جایگاه می‌گیرد (اول باید یکی از اپ‌های sideload فعلی حذف شود) و مستندات رسمی‌اش نصب LiveContainer با Sideloadly را **پشتیبانی نمی‌کند**؛ از [Impactor](https://github.com/khcrysalis/Impactor/releases) با بسته رسمی `LiveContainer+SideStore.ipa` (یک جایگاه برای هر دو) یا AltStore 2.2.1+ با `LiveContainer.ipa` مستقل (AltStore + LiveContainer دو جایگاه) استفاده کن.
+
+**dropFile داخل LiveContainer (بسته LiveContainer + SideStore، یک جایگاه):**
+
+1. یکی از سه اپ sideload شده را حذف کن تا یک جایگاه رایگان آزاد شود.
+2. روی کامپیوتر، `LiveContainer+SideStore.ipa` رسمی را از [LiveContainer releases](https://github.com/LiveContainer/LiveContainer/releases) و Impactor را برای سیستم‌عامل خودت دانلود کن (روی ویندوز باید iTunes نصب باشد تا درایورهای دستگاه اپل کار کنند).
+3. آیفون را با کابل USB وصل و Trust کن. Impactor را باز کن، با Apple ID وارد شو، فایل `LiveContainer+SideStore.ipa` را داخل پنجره بکش، گزینه **Only Register Main Bundle** را انتخاب‌شده نگه دار (نصب pairing file را فعال بگذار — روی USB انجام می‌شود) و **Install** را بزن.
+4. روی آیفون: **Settings → General → VPN & Device Management** حساب Apple را Trust کن و بعد **Developer Mode** را روشن کن (iOS 16+: Settings → Privacy & Security → Developer Mode و ری‌استارت).
+5. اپ رایگان **LocalDevVPN** را از App Store نصب و وصل کن. از دکمه SideStore در گوشه بالا-چپ صفحه Apps لایوکانتینر، SideStore را باز کن، با همان Apple ID وارد شو، به **My Apps** برو و **Refresh All** را بزن.
+6. SideStore را ببند و وارد LiveContainer → **Settings → Import Certificate from SideStore** شو. اگر گفت certificate پیدا نشد: در SideStore → Settings → **Export Signing Certificate…** و بعد در LiveContainer → Settings → **Import Certificate** فایل را انتخاب کن. در **JIT-Less Mode Diagnose → Test JIT-Less Mode** باید پیام **«JIT-Less Mode Test Passed»** را ببینی.
+7. در LiveContainer روی **+** بزن و `DropFileHost-unsigned.ipa` (artifact بدون امضای CI) را import کن و dropFile را از داخل LiveContainer اجرا کن. اگر خواست **Local Network** و **Camera** را Allow کن — LiveContainer این اجازه‌ها را یک‌بار به نمایندگی از همه اپ‌های مهمان می‌پرسد.
+8. هر ۷ روز امضای رایگان منقضی می‌شود: LocalDevVPN را وصل کن → SideStore → **Refresh All** تا LiveContainer تمدید شود (همه مهمان‌های داخلش از همان گواهی استفاده می‌کنند). بین تمدیدها LiveContainer را حذف نکن.
+
+نکته‌ها:
+
+- dropFile **هیچ app extension، ویجت یا entitlement خاصی ندارد** و همین چیزی است که LiveContainer لازم دارد (اکستنشن‌ها داخل LiveContainer پشتیبانی نمی‌شوند). اپ فقط از `WKWebView`، سرور HTTP روی `127.0.0.1` و یک listener شبکه محلی استفاده می‌کند؛ اگر مهمان‌ها صفحه را باز نکردند **Settings → Privacy & Security → Local Network → LiveContainer** را چک کن و اپ را در پیش‌زمینه نگه دار.
+- LiveContainer، SideStore، Impactor و LocalDevVPN پروژه‌های مستقل جامعه‌محورند و نرم‌افزار اپل نیستند؛ آن‌ها را فقط از GitHub رسمی و App Store بگیر. اجرای dropFile داخل LiveContainer هنوز توسط این پروژه تست نشده — اگر به خطایی خوردی متن دقیقش را بفرست.
+
 ---
 
 ## طرز استفاده
@@ -169,13 +192,16 @@ sh ios/tests/run-core-tests.sh
 | دانلود روی آیفون کار نمی‌کند | لینک دانلود باید در Safari باز شود (اپ این کار را خودکار انجام می‌دهد)؛ اگر Safari هم مشکل داشت، پیش‌نمایش را ببین. |
 | لینک `http://127.0.0.1:3000` در Safari باز نمی‌شود | یعنی سرور/اپ دیگر در حال اجرا نیست؛ اپ dropFile را دوباره باز کن. |
 | اپ بعد از ۷ روز باز نمی‌شود | با Apple ID رایگان، امضای اپ ۷ روزه است؛ در Xcode دوباره Run کن (یا حساب Developer پولی بگیر). |
-| Sideloadly/AltStore: خطای `0xE8008021 ApplicationVerificationFailed` — «This device has reached the maximum number of installed apps using a free developer profile» | اپل برای Apple ID رایگان حداکثر **۳ اپ sideload شده به‌صورت هم‌زمان روی هر دستگاه** را اجازه می‌دهد (اپ‌های App Store حساب نمی‌شوند؛ Apple ID رایگان دوم هم این محدودیت دستگاه را برنمی‌دارد). یکی از اپ‌های sideload شده که در متن خطا آمده (یا هر اپ sideload شده دیگری که لازم نداری) را حذف کن و دوباره نصب کن؛ حساب Developer پولی این محدودیت را ندارد. |
+| Sideloadly/AltStore: خطای `0xE8008021 ApplicationVerificationFailed` — «This device has reached the maximum number of installed apps using a free developer profile» | اپل برای Apple ID رایگان حداکثر **۳ اپ sideload شده به‌صورت هم‌زمان روی هر دستگاه** را اجازه می‌دهد (اپ‌های App Store حساب نمی‌شوند؛ Apple ID رایگان دوم هم این محدودیت دستگاه را برنمی‌دارد). یکی از اپ‌های sideload شده که در متن خطا آمده (یا هر اپ sideload شده دیگری که لازم نداری) را حذف کن و دوباره نصب کن؛ حساب Developer پولی این محدودیت را ندارد. برای داشتن اپ‌های بیشتر با حساب رایگان، dropFile را داخل **LiveContainer** اجرا کن (بخش «اگر سقف ۳ اپ Apple ID رایگان پر است: LiveContainer» در بالا). |
+| Sideloadly نمی‌تواند LiveContainer را نصب کند (یا اپ مهمان هنگام اجرا کرش می‌کند) | مستندات رسمی LiveContainer نصب LiveContainer با Sideloadly، 3uTools و ابزارهای مشابه را پشتیبانی نمی‌کند و اپ‌های مهمان به امضای JIT-less نیاز دارند: آن را با Impactor و فایل `LiveContainer+SideStore.ipa` (یا AltStore 2.2.1+ با `LiveContainer.ipa`) نصب کن، بعد در LiveContainer → Settings گواهی را import کن و **JIT-Less Mode Diagnose** را تا سبز شدن اجرا کن. بخش «اگر سقف ۳ اپ Apple ID رایگان پر است: LiveContainer» را ببین. |
+| LiveContainer: مهمان‌ها صفحه را باز نمی‌کنند یا صفحه انتظار «No local network address found» می‌گوید | برای LiveContainer اجازه **Local Network** را فعال کن (Settings → Privacy & Security → Local Network → LiveContainer)، dropFile را در پیش‌زمینه نگه دار و اتاق را دوباره باز کن. |
 
 ---
 
 ## محدودیت‌ها
 
 - سرور فقط تا وقتی اپ **در پیش‌زمینه** است کار می‌کند (محدودیت iOS؛ LocalSend هم همین وضع را دارد).
+- با **Apple ID رایگان** فقط ۳ اپ sideload شده هم‌زمان روی هر دستگاه نصب می‌شود و هر امضا ۷ روز اعتبار دارد؛ برای اپ‌های بیشتر بدون حساب پولی، dropFile را داخل LiveContainer اجرا کن (بخش LiveContainer در بالا).
 - فقط HTTP محلی (بدون TLS داخلی)؛ رمزنگاری سرتاسری ندارد و برای شبکه‌های مورد اعتماد است.
 - بدون وای‌فای یا هات‌اسپات، آیفون IP قابل‌دسترس برای مهمان‌ها نمی‌گیرد (شبکه سلولی کافی نیست).
 - اگر ظرفیت پورت‌های ۳۰۰۰–۳۰۱۱ پر باشد، پورت تصادفی انتخاب می‌شود ولی همه آدرس‌ها/QR با همان پورت ساخته می‌شوند.
