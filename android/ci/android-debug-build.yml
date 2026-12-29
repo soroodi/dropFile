@@ -1,4 +1,4 @@
-# Builds the dropFile Host Android app (debug APK) and runs the JVM unit tests
+﻿# Builds the dropFile Host Android app (debug APK) and runs the JVM unit tests
 # for the embedded server on a GitHub-hosted Linux runner. Push the repository,
 # run the "Build dropFile Host (Android APK)" workflow from the Actions tab and
 # download the `DropFileHost-android-debug-apk` artifact. The APK is debug
@@ -25,11 +25,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # The ubuntu-latest image ships with the Android command-line tools and
+      # ANDROID_HOME already configured; only add the platform and build-tools
+      # this project compiles against.
       - name: Install Android platform 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
