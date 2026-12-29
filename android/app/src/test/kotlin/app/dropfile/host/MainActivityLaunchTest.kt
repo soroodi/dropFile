@@ -1,5 +1,8 @@
 package app.dropfile.host
 
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
 import java.net.HttpURLConnection
 import java.net.URI
 import org.junit.Assert.assertNotNull
@@ -9,6 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 
@@ -61,5 +65,43 @@ class MainActivityLaunchTest {
         }
 
         serviceController.destroy()
+    }
+
+    @Test
+    fun backButtonAsksTheWebAppAndClosesOnlyOnExit() {
+        val activityController = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = activityController.get()
+        val webView = findWebView(activity.window.decorView)
+        assertNotNull("MainActivity should embed a WebView", webView)
+        val shadowWebView = Shadows.shadowOf(webView)
+
+        // Back while a dialog/room close is being handled: the page says "handled", the app stays open.
+        activity.onBackPressed()
+        val script = shadowWebView.lastEvaluatedJavascript
+        assertTrue(
+            "back press must call the web back bridge, was: $script",
+            script != null && script.contains("__dropfileBack")
+        )
+        shadowWebView.lastEvaluatedJavascriptCallback.onReceiveValue("\"handled\"")
+        ShadowLooper.idleMainLooper()
+        assertTrue("a handled back press must not finish the activity", !activity.isFinishing)
+
+        // Back on the main screen: the page says "exit", the app closes.
+        activity.onBackPressed()
+        shadowWebView.lastEvaluatedJavascriptCallback.onReceiveValue("\"exit\"")
+        ShadowLooper.idleMainLooper()
+        assertTrue("an exit back press must finish the activity", activity.isFinishing)
+        activityController.pause().stop().destroy()
+    }
+
+    private fun findWebView(view: View): WebView? {
+        if (view is WebView) return view
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                val found = findWebView(view.getChildAt(index))
+                if (found != null) return found
+            }
+        }
+        return null
     }
 }

@@ -522,6 +522,21 @@ function unlockPageScroll() {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// Open modals in stacking order; the hardware back button closes the top one first.
+const openModals = [];
+
+/** Closes the top-most open modal (back button / Escape). Returns true if one was closed. */
+export function closeTopModal(reason = 'back') {
+  const entry = openModals[openModals.length - 1];
+  if (!entry) return false;
+  try {
+    entry.close(reason);
+  } catch {
+    // A failing close handler must not block the back action.
+  }
+  return true;
+}
+
 export function openModal(content, { className = '', labelledBy = '', onClose = null, closeOnBackdrop = true } = {}) {
   const root = $('#modalRoot');
   const previousFocus = document.activeElement;
@@ -536,10 +551,13 @@ export function openModal(content, { className = '', labelledBy = '', onClose = 
 
   const backdrop = h('div', { class: 'modal-backdrop' }, dialog);
   let closed = false;
+  const modalEntry = { close: null };
 
   const close = (reason = 'dismiss') => {
     if (closed) return;
     closed = true;
+    const index = openModals.indexOf(modalEntry);
+    if (index !== -1) openModals.splice(index, 1);
     document.removeEventListener('keydown', onKeyDown, true);
     backdrop.classList.remove('open');
     unlockPageScroll();
@@ -553,6 +571,7 @@ export function openModal(content, { className = '', labelledBy = '', onClose = 
     }
     if (typeof onClose === 'function') onClose(reason);
   };
+  modalEntry.close = close;
 
   const onKeyDown = (event) => {
     if (event.key === 'Escape') {
@@ -585,6 +604,7 @@ export function openModal(content, { className = '', labelledBy = '', onClose = 
   }
 
   root.appendChild(backdrop);
+  openModals.push(modalEntry);
   lockPageScroll();
   requestAnimationFrame(() => backdrop.classList.add('open'));
   document.addEventListener('keydown', onKeyDown, true);

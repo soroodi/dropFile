@@ -272,7 +272,7 @@ async function main() {
     await host.waitForSelector('.waiting-page');
     await host.waitForSelector('.qr-image');
     await host.waitForFunction(() => document.querySelectorAll('.pair-digit').length === 6);
-    const roomCode = (await host.locator('.fact-row code').first().innerText()).trim();
+    const roomCode = (await host.locator('.qr-room-code-value').innerText()).trim();
     const pairingCode = (await host.locator('.pair-digit').allInnerTexts()).join('').trim();
     assert.match(roomCode, /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
     assert.match(pairingCode, /^\d{6}$/);
@@ -300,6 +300,31 @@ async function main() {
     }, qrDataUrl);
     assert.equal(qrDecoded, joinUrl, 'QR must encode the room join URL');
     assert.equal(await host.locator('.qr-status-pill').isVisible(), true);
+    // The room code lives directly under the QR, and the URL is complete (never ellipsized).
+    const desktopWaitingLayout = await host.evaluate(() => {
+      const qr = document.querySelector('.qr-image').getBoundingClientRect();
+      const code = document.querySelector('.qr-room-code-value');
+      const codeBox = code.getBoundingClientRect();
+      const linkEl = document.querySelector('.link-text');
+      const link = linkEl.getBoundingClientRect();
+      const copy = document.querySelector('.copy-link-btn').getBoundingClientRect();
+      return {
+        codeBelowQr: codeBox.top >= qr.bottom - 1,
+        codeInQrCard: Boolean(code.closest('.qr-card')),
+        codeText: code.textContent.trim(),
+        codeFont: parseFloat(getComputedStyle(code).fontSize),
+        linkClipped: linkEl.scrollWidth > linkEl.clientWidth + 1 || getComputedStyle(linkEl).textOverflow === 'ellipsis',
+        overlap:
+          Math.min(link.right, copy.right) - Math.max(link.left, copy.left) > 1 &&
+          Math.min(link.bottom, copy.bottom) - Math.max(link.top, copy.top) > 1
+      };
+    });
+    assert.equal(desktopWaitingLayout.codeBelowQr, true, 'room code must be under the QR code');
+    assert.equal(desktopWaitingLayout.codeInQrCard, true, 'room code must be in the QR card');
+    assert.equal(desktopWaitingLayout.codeText, roomCode);
+    assert.ok(desktopWaitingLayout.codeFont >= 24, `room code font too small: ${desktopWaitingLayout.codeFont}`);
+    assert.equal(desktopWaitingLayout.linkClipped, false, 'room URL must not be truncated on desktop');
+    assert.equal(desktopWaitingLayout.overlap, false, 'copy button must not overlap the room URL');
     await assertNoOverflow(host, 'host waiting desktop');
     await screenshot(host, '03-host-waiting-desktop-light');
 
@@ -964,7 +989,7 @@ async function main() {
     await darkHost.waitForSelector('.waiting-page');
     await darkHost.waitForSelector('.qr-image');
     await darkHost.waitForFunction(() => document.querySelectorAll('.pair-digit').length === 6);
-    const darkRoomCode = (await darkHost.locator('.fact-row code').first().innerText()).trim();
+    const darkRoomCode = (await darkHost.locator('.qr-room-code-value').innerText()).trim();
     const darkPairing = (await darkHost.locator('.pair-digit').allInnerTexts()).join('').trim();
     await screenshot(darkHost, '19-host-waiting-desktop-dark');
 
@@ -1054,7 +1079,7 @@ async function main() {
     await enHost.waitForSelector('.waiting-page');
     await enHost.waitForFunction(() => document.querySelectorAll('.pair-digit').length === 6);
     assert.equal((await enHost.locator('.qr-status-pill').innerText()).trim(), 'Waiting for the other device to join');
-    const enRoomCode = (await enHost.locator('.fact-row code').first().innerText()).trim();
+    const enRoomCode = (await enHost.locator('.qr-room-code-value').innerText()).trim();
     const enPairing = (await enHost.locator('.pair-digit').allInnerTexts()).join('').trim();
     await assertNoOverflow(enHost, 'english host waiting');
     await screenshot(enHost, '26-host-waiting-desktop-en');
@@ -1139,6 +1164,112 @@ async function main() {
     assert.match(await enHost.locator('.message-text').innerText(), /دستگاه دیگر/);
     await enHostCtx.close();
     await enGuestCtx.close();
+
+    // -----------------------------------------------------------------------
+    // 14b. Mobile waiting layout + hardware back bridge (Android host WebView)
+    // -----------------------------------------------------------------------
+    step('Mobile waiting page: full URL, copy button below it, big room code under the QR');
+    const androidCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      locale: 'fa-IR'
+    });
+    await seedPrefs(androidCtx, { lang: 'en', theme: 'dark' });
+    await androidCtx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseUrl }).catch(() => {});
+    const androidHost = await androidCtx.newPage();
+    const androidErrors = watchPage(androidHost, 'android-host');
+    await androidHost.goto(`${baseUrl}/send`, { waitUntil: 'networkidle' });
+    await androidHost.waitForSelector('.setup-card');
+    // On the main setup screen back means "close the app".
+    assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'exit');
+    await androidHost.fill('#hostName', 'Android phone');
+    await androidHost.click('.setup-form button[type=submit]');
+    await androidHost.waitForSelector('.waiting-page');
+    await androidHost.waitForFunction(() => document.querySelectorAll('.pair-digit').length === 6);
+    await assertNoOverflow(androidHost, 'mobile host waiting');
+
+    const androidWaitingLayout = await androidHost.evaluate(() => {
+
+      const qr = document.querySelector('.qr-image').getBoundingClientRect();
+      const codeEl = document.querySelector('.qr-room-code-value');
+      const code = codeEl.getBoundingClientRect();
+      const linkEl = document.querySelector('.link-text');
+      const link = linkEl.getBoundingClientRect();
+      const copy = document.querySelector('.copy-link-btn').getBoundingClientRect();
+      const linkStyle = getComputedStyle(linkEl);
+      return {
+        codeBelowQr: code.top >= qr.bottom - 1,
+        codeInQrCard: Boolean(codeEl.closest('.qr-card')),
+        codeFont: parseFloat(getComputedStyle(codeEl).fontSize),
+        linkFont: parseFloat(linkStyle.fontSize),
+        linkText: linkEl.textContent.trim(),
+        linkClipped: linkEl.scrollWidth > linkEl.clientWidth + 1 || linkStyle.textOverflow === 'ellipsis',
+        copyBelowLink: copy.top >= link.bottom - 1,
+        overlap:
+          Math.min(link.right, copy.right) - Math.max(link.left, copy.left) > 1 &&
+          Math.min(link.bottom, copy.bottom) - Math.max(link.top, copy.top) > 1
+      };
+    });
+    assert.equal(androidWaitingLayout.codeBelowQr, true, 'room code must sit directly below the QR code on mobile');
+    assert.equal(androidWaitingLayout.codeInQrCard, true, 'room code must be inside the QR card on mobile');
+    assert.ok(androidWaitingLayout.codeFont >= 26, `room code font too small on mobile: ${androidWaitingLayout.codeFont}`);
+    assert.ok(androidWaitingLayout.linkFont >= 15.5, `room URL font too small on mobile: ${androidWaitingLayout.linkFont}`);
+    assert.equal(androidWaitingLayout.linkClipped, false, 'the room URL must be complete (not truncated) on mobile');
+    assert.equal(androidWaitingLayout.copyBelowLink, true, 'the copy button must sit below the URL on mobile');
+    assert.equal(androidWaitingLayout.overlap, false, 'the copy button must not overlap the URL on mobile');
+    await screenshot(androidHost, '30-host-waiting-mobile-en-dark');
+
+    step('Android back bridge: confirm closes the waiting room and returns to the main setup screen');
+    const roomCodeMobile = (await androidHost.locator('.qr-room-code-value').innerText()).trim().replace('-', '');
+    // First back press opens the confirmation dialog; a second back press just cancels it.
+    assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'handled');
+    await androidHost.waitForSelector('.modal-sm');
+    assert.match(await androidHost.locator('.modal-sm .modal-title').innerText(), /Close the room\?/);
+    assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'handled');
+    await androidHost.waitForSelector('.modal-backdrop', { state: 'detached' });
+    assert.equal(await androidHost.locator('.waiting-page').count(), 1, 'cancelling keeps the waiting room open');
+    // Confirm: the room is deleted on the server and the main setup screen returns (no "ended" card).
+    assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'handled');
+    await androidHost.waitForSelector('.modal-sm');
+    await androidHost.locator('.modal-sm .btn-danger').click();
+    await androidHost.waitForSelector('.setup-card');
+    await androidHost.waitForFunction(() => document.querySelectorAll('.waiting-page').length === 0);
+    assert.equal(await androidHost.locator('.message-card').count(), 0, 'back close returns straight to the setup screen');
+    const afterWaitingClose = await fetch(`${baseUrl}/api/rooms/${roomCodeMobile}/public`);
+    assert.equal(afterWaitingClose.status, 404, 'the waiting room must be deleted on the server');
+    assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'exit');
+    assert.equal(
+      await androidHost.evaluate(() => Object.keys(sessionStorage).filter((key) => key.includes('dropfile')).length),
+      0,
+      'host session must be cleared after closing'
+    );
+
+    step('Android back bridge: back inside a paired room asks before ending it');
+    await androidHost.click('.setup-form button[type=submit]');
+    await androidHost.waitForSelector('.waiting-page');
+    await androidHost.waitForFunction(() => document.querySelectorAll('.pair-digit').length === 6);
+    const pairedCode = (await androidHost.locator('.qr-room-code-value').innerText()).trim().replace('-', '');
+    const pairedSecurity = (await androidHost.locator('.pair-digit').allInnerTexts()).join('').trim();
+    const pairResponse = await fetch(`${baseUrl}/api/rooms/${pairedCode}/pair`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: pairedSecurity, name: 'Guest phone', type: 'Android' })
+    });
+    assert.equal(pairResponse.status, 200, 'guest pairing should succeed');
+    await androidHost.waitForSelector('.shared-room', { timeout: 8000 });
+    assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'handled');
+    await androidHost.waitForSelector('.modal-sm');
+    assert.match(await androidHost.locator('.modal-sm .modal-title').innerText(), /Close the shared room\?/);
+    await androidHost.locator('.modal-sm .btn-danger').click();
+    await androidHost.waitForSelector('.setup-card');
+    assert.equal(await androidHost.locator('.message-card').count(), 0, 'back close of a paired room returns to setup');
+    const afterPairedClose = await fetch(`${baseUrl}/api/rooms/${pairedCode}/public`);
+    assert.equal(afterPairedClose.status, 404, 'the paired room must be deleted on the server');
+    assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'exit');
+    errors.push(...androidErrors);
+    await androidCtx.close();
 
     // -----------------------------------------------------------------------
     // 15. Console / page errors

@@ -346,16 +346,34 @@ class MainActivity : Activity(), HostController.Listener {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (fatal) {
+        if (fatal || !::webView.isInitialized) {
             finish()
             return
         }
-        if (::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            // Keep hosting in the background instead of closing the host.
-            moveTaskToBack(true)
+        // Let the web app decide: close an open dialog, confirm closing the room,
+        // or answer "exit" on the main screens (home / create-room setup). Going
+        // through WebView history directly would land on the about:blank entry.
+        try {
+            webView.evaluateJavascript(BACK_JS) { raw ->
+                val answer = raw?.trim()?.trim('"')
+                if (answer != "handled") exitApp()
+            }
+        } catch (_: Throwable) {
+            exitApp()
         }
+    }
+
+    /** Closes the app from its main screen: stops hosting and removes the task. */
+    private fun exitApp() {
+        try {
+            controller.stop()
+        } catch (_: Throwable) {
+        }
+        try {
+            stopService(Intent(this, HostService::class.java))
+        } catch (_: Throwable) {
+        }
+        finishAndRemoveTask()
     }
 
     private fun applyKeepScreenOn() {
@@ -544,6 +562,12 @@ class MainActivity : Activity(), HostController.Listener {
         override fun onPageFinished(view: WebView, url: String?) {
             super.onPageFinished(view, url)
             if (url == null || url == "about:blank") return
+            try {
+                // Drop the about:blank entry used while (re)loading; back presses are
+                // routed through window.__dropfileBack instead of WebView history.
+                view.clearHistory()
+            } catch (_: Throwable) {
+            }
             if (loadErrorText != null) {
                 // Keep a main-frame HTTP error visible instead of clearing it here.
                 pageLoaded = false
@@ -717,5 +741,7 @@ class MainActivity : Activity(), HostController.Listener {
         private const val REQUEST_FILE_CHOOSER = 101
         private const val REQUEST_CAMERA_PERMISSION = 102
         private const val REQUEST_NOTIFICATIONS = 103
+        private const val BACK_JS =
+            "(function(){try{var r=(typeof window.__dropfileBack==='function')?String(window.__dropfileBack()):'exit';return r==='handled'?'handled':'exit';}catch(e){return 'exit';}})()"
     }
 }

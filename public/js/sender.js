@@ -38,7 +38,7 @@ function isFatalRoomError(error) {
   );
 }
 
-export function renderSender(root) {
+export function renderSender(root, ctx = {}) {
   let destroyed = false;
   let socket = null; // only while waiting for the other device
   let heartbeat = null;
@@ -60,6 +60,11 @@ export function renderSender(root) {
   let closing = false;
 
   let refs = {};
+
+  // The Android host app forwards its hardware/gesture back button here.
+  if (typeof ctx.setBackHandler === 'function') {
+    ctx.setBackHandler(handleBackPress);
+  }
 
   // -------------------------------------------------------------------------
   // Lifecycle
@@ -332,6 +337,8 @@ export function renderSender(root) {
       items: state.items || [],
       limits,
       onClosed: ({ reason, byMe, lost }) => {
+        // A detached room (closed through the back-button flow) must not draw the ended view.
+        if (activeRoom === null) return;
         activeRoom = null;
         handleEnded(reason, byMe, { sessionLost: lost });
       }
@@ -461,6 +468,12 @@ export function renderSender(root) {
               t('sender.waitingPill')
             )
           ),
+          // The room code sits right under the QR so it can be read aloud/typed
+          // without using the QR at all.
+          h('div', { class: 'qr-room-code' },
+            h('span', { class: 'qr-room-code-label' }, t('sender.roomCodeLabel')),
+            h('code', { class: 'qr-room-code-value', dir: 'ltr' }, room?.displayCode || '—')
+          ),
           h('div', { class: 'link-box' },
             h('code', { class: 'link-text', dir: 'ltr', title: joinUrl || '' }, joinUrl || '—'),
             copyButton
@@ -489,10 +502,6 @@ export function renderSender(root) {
           h('div', { class: 'code-note' }, icon('shield'), t('sender.codeNote')),
           h('div', { class: 'code-actions' }, regenButton, closeButton),
           h('div', { class: 'session-facts' },
-            h('div', { class: 'fact-row' },
-              h('span', null, t('sender.roomCodeLabel')),
-              h('code', { dir: 'ltr' }, room?.displayCode || '—')
-            ),
             h('div', { class: 'fact-row' },
               h('span', null, t('sender.ttlLabel')),
               h('span', null, room ? t('sender.ttlValue', { ttl: formatTtl(room.ttlMinutes) }) : '—')
@@ -682,6 +691,86 @@ export function renderSender(root) {
   // -------------------------------------------------------------------------
   // Start
   // -------------------------------------------------------------------------
+  // -------------------------------------------------------------------------
+  // Hardware/system back button (Android host app): confirm before closing a
+  // room, then land on the main setup screen. From the main screen the app
+  // itself is closed by the native side.
+  // -------------------------------------------------------------------------
+  function handleBackPress() {
+    if (closing) return 'handled';
+    if (viewer === 'waiting' && room) {
+      void closeWaitingToMain();
+      return 'handled';
+    }
+    if (viewer === 'room' && activeRoom && room) {
+      void closePairedToMain();
+      return 'handled';
+    }
+    return 'exit';
+  }
+
+  function resetToMainSetup() {
+    clearSession();
+    hostToken = null;
+    renderSetup();
+  }
+
+  async function closeWaitingToMain() {
+    if (closing || !room) return;
+    const confirmed = await confirmDialog({
+      title: t('sender.confirmCloseTitle'),
+      message: t('sender.confirmCloseWaiting'),
+      confirmText: t('sender.closeRoom'),
+      cancelText: t('common.cancel'),
+      danger: true
+    });
+    if (!confirmed || destroyed || viewer !== 'waiting' || !room) return;
+    const code = room.code;
+    const token = hostToken;
+    closing = true;
+    try {
+      await api(`/api/rooms/${encodeURIComponent(code)}`, { method: 'DELETE', token });
+    } catch (error) {
+      if (!(error && error.status === 404)) {
+        closing = false;
+        if (!destroyed) toast((error && error.message) || t('sender.closeFailed'), 'error', 4000);
+        return;
+      }
+    }
+    closing = false;
+    if (destroyed) return;
+    resetToMainSetup();
+  }
+
+  async function closePairedToMain() {
+    if (closing || !room) return;
+    const confirmed = await confirmDialog({
+      title: t('room.closeConfirmTitle'),
+      message: t('room.closeConfirmMessage'),
+      confirmText: t('room.closeConfirmOk'),
+      cancelText: t('common.cancel'),
+      danger: true
+    });
+    if (!confirmed || destroyed || viewer !== 'room' || !room) return;
+    const code = room.code;
+    const token = hostToken;
+    closing = true;
+    try {
+      await api(`/api/rooms/${encodeURIComponent(code)}`, { method: 'DELETE', token });
+    } catch (error) {
+      if (!(error && error.status === 404)) {
+        closing = false;
+        if (!destroyed) toast((error && error.message) || t('room.closeFailed'), 'error', 4000);
+        return;
+      }
+    }
+    closing = false;
+    if (destroyed) return;
+    // Leave the shared room UI without drawing the "room ended" screen.
+    destroyActiveRoom();
+    resetToMainSetup();
+  }
+
   void loadInfo();
 
   const saved = sessionJson(HOST_SESSION_KEY);

@@ -1,5 +1,5 @@
 // Tiny history-based router for dropFile. No framework, no build step.
-import { initGlobalUI, $, h, icon, refreshNetworkPill } from './core.js';
+import { initGlobalUI, $, h, icon, refreshNetworkPill, closeTopModal } from './core.js';
 import { t } from './i18n.js';
 import { renderHome } from './home.js';
 import { renderSender } from './sender.js';
@@ -8,6 +8,7 @@ import { renderReceiverLanding, renderReceiverJoin } from './receiver.js';
 const app = $('#app');
 
 let cleanupView = null;
+let backHandler = null;
 let routeSeq = 0;
 let currentPath = '';
 
@@ -35,6 +36,7 @@ function setMetaTitle(title) {
 }
 
 function runCleanup() {
+  backHandler = null;
   if (typeof cleanupView === 'function') {
     try {
       cleanupView();
@@ -69,8 +71,8 @@ const ROUTES = {
   },
   send: {
     title: () => t('route.sendTitle'),
-    render(root) {
-      return renderSender(root);
+    render(root, ctx) {
+      return renderSender(root, ctx);
     }
   },
   receive: {
@@ -93,6 +95,13 @@ const ROUTES = {
   }
 };
 
+const routeContext = {
+  navigate,
+  setBackHandler(handler) {
+    backHandler = typeof handler === 'function' ? handler : null;
+  }
+};
+
 function renderRoute({ focus = false } = {}) {
   const seq = ++routeSeq;
   const route = parseRoute(window.location.pathname);
@@ -106,7 +115,7 @@ function renderRoute({ focus = false } = {}) {
     const aliasRoute = parseRoute('/receive');
     const def = ROUTES[aliasRoute.name];
     setMetaTitle(def.title());
-    const maybeCleanup = def.render(app, { navigate }, aliasRoute);
+    const maybeCleanup = def.render(app, routeContext, aliasRoute);
     cleanupView = seq === routeSeq && typeof maybeCleanup === 'function' ? maybeCleanup : null;
     return;
   }
@@ -116,7 +125,7 @@ function renderRoute({ focus = false } = {}) {
 
   let maybeCleanup = null;
   try {
-    maybeCleanup = def.render(app, { navigate }, route);
+    maybeCleanup = def.render(app, routeContext, route);
   } catch (error) {
     console.error('[dropFile] view render failed', error);
     app.replaceChildren(
@@ -194,6 +203,33 @@ document.addEventListener('click', (event) => {
 window.addEventListener('popstate', () => {
   renderRoute();
 });
+
+// The Android host app calls this from its hardware/gesture back button
+// (MainActivity.onBackPressed). It returns 'handled' when the page dealt with
+// the press (closed a dialog, asked to close the room, navigated) or 'exit'
+// when the app itself should close (home / the host's main setup screen).
+window.__dropfileBack = function () {
+  // 1. An open dialog or preview closes first (like Escape).
+  if (closeTopModal('back')) return 'handled';
+
+  // 2. The host flow gets a chance to confirm closing its room.
+  const route = parseRoute(window.location.pathname);
+  if (route.name === 'send' && typeof backHandler === 'function') {
+    try {
+      const result = backHandler();
+      if (result === 'exit' || result === 'handled') return result;
+    } catch (error) {
+      console.error('[dropFile] back handler failed', error);
+    }
+  }
+
+  // 3. Home and the host setup page are the app's main screen: back closes the app.
+  if (route.name === 'home' || route.name === 'send') return 'exit';
+
+  // 4. Any other page (guest pages opened in the host WebView) returns to the host's main screen.
+  navigate('/send');
+  return 'handled';
+};
 
 // Switching between Persian and English re-renders the current view; stored
 // room sessions (host in sessionStorage, guest in localStorage) let an active
