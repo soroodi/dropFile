@@ -130,6 +130,9 @@ class MainActivity : Activity(), HostController.Listener {
     private fun createWebView(): WebView {
         return WebView(this).apply {
             setBackgroundColor(getColor(R.color.window_bg))
+            // Lets the web UI know it runs inside the host app (e.g. "Back to home"
+            // on the ended screen returns to the app's first screen, /send).
+            settings.userAgentString = settings.userAgentString + " DropFileHostApp/Android"
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.setSupportZoom(false)
@@ -370,7 +373,7 @@ class MainActivity : Activity(), HostController.Listener {
         } catch (_: Throwable) {
         }
         try {
-            stopService(Intent(this, HostService::class.java))
+            HostService.stop(this)
         } catch (_: Throwable) {
         }
         finishAndRemoveTask()

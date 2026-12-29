@@ -786,11 +786,24 @@ export function installZoomLock() {
   document.addEventListener('dblclick', prevent, { passive: false });
 }
 
+/** True when the page runs inside the native dropFile host app (Android/iOS WebView). */
+export function isHostApp() {
+  return /DropFileHostApp/i.test(navigator.userAgent || '');
+}
+
+/** Where "home" is: the app's first screen (/send) inside the host app, the web home otherwise. */
+export function homePath() {
+  return isHostApp() ? '/send' : '/';
+}
+
 export function initGlobalUI() {
   installZoomLock();
   initI18n();
   hydrateIcons();
   applyTheme(currentTheme(), false);
+
+  const brand = $('.topbar-brand');
+  if (brand && isHostApp()) brand.setAttribute('href', homePath());
 
   const themeToggle = $('#themeToggle');
   if (themeToggle) {

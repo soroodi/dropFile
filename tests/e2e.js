@@ -265,6 +265,14 @@ async function main() {
     await host.click('.role-send');
     await host.waitForSelector('.setup-card');
     assert.equal(new URL(host.url()).pathname, '/send');
+    const setupBar = await host.locator('.setup-card').evaluate((el) => {
+      const style = getComputedStyle(el, '::before');
+      return { content: style.content, display: style.display };
+    });
+    assert.ok(
+      setupBar.content === 'none' || setupBar.content === 'normal' || setupBar.display === 'none',
+      `setup card must not draw a top accent bar (${JSON.stringify(setupBar)})`
+    );
     assert.equal(await host.title(), 'ساخت اتاق | dropFile');
     await screenshot(host, '02-host-setup-desktop');
     await host.fill('#hostName', 'لپ‌تاپ علی');
@@ -551,6 +559,7 @@ async function main() {
         const brand = rect(document.querySelector('.topbar-brand'));
         const net = rect(document.querySelector('#netPill'));
         const pillStyle = getComputedStyle(document.querySelector('.topbar-pill'));
+        const barStyle = getComputedStyle(document.querySelector('.topbar'));
         const avatar = rect(document.querySelector('.conn-who .avatar'));
         const name = document.querySelector('.conn-name');
         const nameRange = document.createRange();
@@ -567,6 +576,9 @@ async function main() {
           logoCount: document.querySelectorAll('.topbar img, .brand-logo').length,
           blur: pillStyle.backdropFilter || pillStyle.webkitBackdropFilter || '',
           pillBg: pillStyle.backgroundColor,
+          barBg: barStyle.backgroundColor,
+          barBlur: barStyle.backdropFilter || barStyle.webkitBackdropFilter || '',
+          barBorder: parseFloat(barStyle.borderBottomWidth) || 0,
           pageHeads: document.querySelectorAll('.page-head').length,
           nameGap: avatar.left - nameText.right
         };
@@ -581,6 +593,10 @@ async function main() {
       assert.equal(layout.logoCount, 0, `${label}: the header has no logo image`);
       assert.match(layout.blur, /blur\(/, `${label}: header capsules use frosted-glass blur`);
       assert.notEqual(layout.pillBg, 'rgba(0, 0, 0, 0)', `${label}: capsule has a translucent glass fill`);
+      // Only the capsules are glass: the header strip behind them blends into the page.
+      assert.equal(layout.barBg, 'rgba(0, 0, 0, 0)', `${label}: header strip has no background of its own`);
+      assert.equal(layout.barBlur, 'none', `${label}: header strip has no backdrop blur of its own`);
+      assert.equal(layout.barBorder, 0, `${label}: header strip has no separator line`);
       assert.equal(layout.pageHeads, 0, `${label}: "Room is ready" / "Back to home" row is removed`);
       assert.ok(
         layout.nameGap >= 6 && layout.nameGap <= 20,
@@ -886,6 +902,8 @@ async function main() {
     assert.match(await host.locator('.message-text').innerText(), /دستگاه دیگر/, 'host is told the other device closed the room');
     assert.equal(await host.locator('.received-item').count(), 0);
     assert.equal(await guest.locator('.received-item').count(), 0);
+    // In a normal browser the host's "Back to home" still points at the web home page.
+    assert.equal(await host.locator('.message-actions a.btn-ghost').getAttribute('href'), '/');
     const hostSessionAfterClose = await host.evaluate(() => sessionStorage.getItem('dropfile:host-session'));
     assert.equal(hostSessionAfterClose, null, 'host session is cleared after the room is closed');
     await assertNoOverflow(host, 'host ended desktop');
@@ -1205,11 +1223,14 @@ async function main() {
     // 14b. Mobile waiting layout + hardware back bridge (Android host WebView)
     // -----------------------------------------------------------------------
     step('Mobile waiting page: full URL on one line, copy button below it, big room code under the QR');
+    const ANDROID_HOST_UA =
+      'Mozilla/5.0 (Linux; Android 12; POCO X3 NFC) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36 DropFileHostApp/Android';
     const androidCtx = await browser.newContext({
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 2,
       isMobile: true,
       hasTouch: true,
+      userAgent: ANDROID_HOST_UA,
       locale: 'fa-IR'
     });
     await seedPrefs(androidCtx, { lang: 'en', theme: 'dark' });
@@ -1218,6 +1239,8 @@ async function main() {
     const androidErrors = watchPage(androidHost, 'android-host');
     await androidHost.goto(`${baseUrl}/send`, { waitUntil: 'networkidle' });
     await androidHost.waitForSelector('.setup-card');
+    // Inside the host app, the header brand also targets the app's first screen.
+    assert.equal(await androidHost.locator('.topbar-brand').getAttribute('href'), '/send');
     // On the main setup screen back means "close the app".
     assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'exit');
     await androidHost.fill('#hostName', 'Android phone');
@@ -1316,6 +1339,37 @@ async function main() {
     assert.equal(await androidHost.locator('.message-card').count(), 0, 'back close of a paired room returns to setup');
     const afterPairedClose = await fetch(`${baseUrl}/api/rooms/${pairedCode}/public`);
     assert.equal(afterPairedClose.status, 404, 'the paired room must be deleted on the server');
+    assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'exit');
+
+    step('Android host app: ended view "Back to home" returns to the app first screen (/send)');
+    await androidHost.click('.setup-form button[type=submit]');
+    await androidHost.waitForSelector('.waiting-page');
+    await androidHost.waitForFunction(() => document.querySelectorAll('.pair-digit').length === 6);
+    const endCode = (await androidHost.locator('.qr-room-code-value').innerText()).trim().replace('-', '');
+    const endSecurity = (await androidHost.locator('.pair-digit').allInnerTexts()).join('').trim();
+    const endPair = await fetch(`${baseUrl}/api/rooms/${endCode}/pair`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: endSecurity, name: 'Guest phone', type: 'Android' })
+    });
+    assert.equal(endPair.status, 200);
+    await androidHost.waitForSelector('.shared-room', { timeout: 8000 });
+    await androidHost.click('.end-room-btn');
+    await androidHost.waitForSelector('.modal-sm');
+    await androidHost.locator('.modal-sm .btn-danger').click();
+    await androidHost.waitForSelector('.message-card');
+    assert.match(await androidHost.locator('.message-title').innerText(), /Room closed/);
+    const backHome = androidHost.locator('.message-actions a.btn-ghost');
+    assert.equal(
+      await backHome.getAttribute('href'),
+      '/send',
+      'inside the host app "Back to home" points at the app first screen instead of the web home'
+    );
+    await backHome.click();
+    await androidHost.waitForSelector('.setup-card');
+    assert.equal(new URL(androidHost.url()).pathname, '/send');
+    assert.equal(await androidHost.locator('.message-card').count(), 0);
+    assert.equal(await androidHost.locator('.hero-title').count(), 0, 'the web home page is not shown inside the host app');
     assert.equal(await androidHost.evaluate(() => window.__dropfileBack()), 'exit');
     errors.push(...androidErrors);
     await androidCtx.close();

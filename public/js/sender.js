@@ -22,7 +22,8 @@ import {
   sessionSetJson,
   sessionRemove,
   playChime,
-  haptic
+  haptic,
+  homePath
 } from './core.js';
 import { mountRoom } from './room.js';
 import { t } from './i18n.js';
@@ -666,7 +667,8 @@ export function renderSender(root, ctx = {}) {
       }
     }, icon('qr'), t('sender.newRoom'));
 
-    const homeLink = h('a', { class: 'btn btn-ghost btn-lg', href: '/', dataset: { link: '' } }, t('common.backHome'));
+    // Inside the host app, "Back to home" returns to the app's first screen (/send).
+    const homeLink = h('a', { class: 'btn btn-ghost btn-lg', href: homePath(), dataset: { link: '' } }, t('common.backHome'));
 
     root.replaceChildren(
       h('section', { class: 'center-stage' },

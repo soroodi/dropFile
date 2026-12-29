@@ -29,6 +29,25 @@ class HostService : Service() {
             val intent = Intent(context, HostService::class.java).setAction(ACTION_START)
             context.startForegroundService(intent)
         }
+
+        /** Stops hosting and removes the foreground notification for good. */
+        fun stop(context: Context) {
+            val intent = Intent(context, HostService::class.java).setAction(ACTION_STOP)
+            try {
+                // The same path as the notification's "Stop hosting" button, so the
+                // notification is removed explicitly instead of relying on the OEM.
+                context.startService(intent)
+            } catch (_: Throwable) {
+                try {
+                    context.stopService(Intent(context, HostService::class.java))
+                } catch (_: Throwable) {
+                }
+                try {
+                    context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+                } catch (_: Throwable) {
+                }
+            }
+        }
     }
 
     private val controller: HostController
@@ -46,7 +65,7 @@ class HostService : Service() {
             ACTION_STOP -> {
                 controller.setServiceListener(null)
                 controller.stop()
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                removeForegroundNotification()
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -80,17 +99,30 @@ class HostService : Service() {
         // Android 15+ limits dataSync foreground services (6 hours per day).
         controller.setServiceListener(null)
         controller.stop()
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        removeForegroundNotification()
         stopSelf()
     }
 
     override fun onDestroy() {
         controller.setServiceListener(null)
         controller.stop()
+        removeForegroundNotification()
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    /** Leaves foreground mode and cancels the ongoing notification explicitly. */
+    private fun removeForegroundNotification() {
+        try {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } catch (_: Throwable) {
+        }
+        try {
+            if (::notificationManager.isInitialized) notificationManager.cancel(NOTIFICATION_ID)
+        } catch (_: Throwable) {
+        }
+    }
 
     private fun createChannel() {
         val channel = NotificationChannel(

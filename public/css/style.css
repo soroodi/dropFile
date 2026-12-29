@@ -90,7 +90,6 @@
   --ok-border: rgba(16, 185, 129, 0.26);
 
   --ring: rgba(22, 104, 229, 0.18);
-  --topbar-bg: rgba(242, 247, 254, 0.62);
   --glass-pill: rgba(255, 255, 255, 0.58);
   --glass-border: rgba(16, 44, 86, 0.14);
   --glass-shadow: 0 12px 28px -18px rgba(14, 42, 92, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.65);
@@ -171,7 +170,6 @@
   --ok-border: rgba(45, 212, 191, 0.26);
 
   --ring: rgba(76, 155, 255, 0.28);
-  --topbar-bg: rgba(7, 18, 33, 0.62);
   --glass-pill: rgba(26, 44, 72, 0.72);
   --glass-border: rgba(160, 196, 255, 0.22);
   --glass-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -428,10 +426,10 @@ code {
   top: 0;
   z-index: 50;
   padding-top: env(safe-area-inset-top);
-  background: var(--topbar-bg);
-  -webkit-backdrop-filter: saturate(160%) blur(22px);
-  backdrop-filter: saturate(160%) blur(22px);
-  border-bottom: 1px solid var(--border);
+  /* The header strip itself is fully transparent and blends into the page
+     background; only the capsules (buttons + brand/network pill) are glass. */
+  background: transparent;
+  border-bottom: 0;
 }
 
 .topbar-inner {
@@ -1863,15 +1861,6 @@ code {
   padding: clamp(1.5rem, 4vw, 2.7rem);
   text-align: center;
   overflow: hidden;
-}
-
-.setup-card::before {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 4px;
-  background: var(--grad-primary);
 }
 
 .setup-icon-wrap {
@@ -5109,10 +5098,6 @@ code {
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar {
-    background: var(--bg);
-  }
-
   .topbar-pill,
   .icon-btn {
     background: var(--card-strong);

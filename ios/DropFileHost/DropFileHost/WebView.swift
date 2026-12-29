@@ -21,6 +21,9 @@ struct WebView: UIViewRepresentable {
         configuration.websiteDataStore = .nonPersistent()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
+        // Lets the web UI know it runs inside the host app (e.g. "Back to home"
+        // on the ended screen returns to the app's first screen, /send).
+        configuration.applicationNameForUserAgent = "Mobile/15E148 DropFileHostApp"
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
