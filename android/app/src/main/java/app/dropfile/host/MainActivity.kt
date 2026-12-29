@@ -125,7 +125,6 @@ class MainActivity : Activity(), HostController.Listener {
             setBackgroundColor(getColor(R.color.window_bg))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.databaseEnabled = false
             settings.setSupportZoom(false)
             settings.builtInZoomControls = false
             settings.displayZoomControls = false
