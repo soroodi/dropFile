@@ -63,7 +63,7 @@ If you do not have a Mac:
 1. Push the project to GitHub. The workflow is already included at `.github/workflows/ios-unsigned-build.yml` (copy in `ios/ci/ios-unsigned-build.yml`).
 2. In the repository's **Actions** tab, run the workflow **Build dropFile Host (unsigned iOS app)** (`workflow_dispatch`). A free cloud Mac builds it and uploads `DropFileHost-unsigned.ipa` as an artifact.
    - The workflow uses `runs-on: macos-15-intel`; `macos-15` (arm64) can stay queued for a long time and get cancelled by GitHub.
-3. Download the `.ipa` and install it on your iPhone with **[Sideloadly](https://sideloadly.io/)** (available for Windows) or **AltStore**, signing with your own Apple ID. (Free Apple ID = 7-day validity; paid account = 1 year.)
+3. Download the `.ipa` and install it on your iPhone with **[Sideloadly](https://sideloadly.io/)** (available for Windows) or **AltStore**, signing with your own Apple ID. (Free Apple ID = 7-day validity; paid account = 1 year.) With a **free Apple ID** Apple allows at most **3 sideloaded apps installed at once per device** (and 10 new App IDs per 7 days), so if sideloading fails with `0xE8008021` / "maximum number of installed apps using a free developer profile", delete another sideloaded app first (see Troubleshooting).
 4. Alternatively open the project in Xcode on a rented/cloud Mac (e.g. Codemagic) and Run it.
 
 ---
@@ -169,6 +169,7 @@ The script compiles all `Core/` files with the files in `ios/tests/` and covers 
 | Downloads on the iPhone do not work | Download links must open in Safari (the app does this automatically); if Safari still fails, use Preview. |
 | `http://127.0.0.1:3000` does not open in Safari | The server/app is not running anymore; reopen the dropFile app. |
 | The app stops opening after 7 days | With a free Apple ID the signature is valid for 7 days; Run again from Xcode (or use a paid Developer account). |
+| Sideloadly/AltStore: `0xE8008021 ApplicationVerificationFailed` — "This device has reached the maximum number of installed apps using a free developer profile" | Apple limits a free Apple ID to **3 sideloaded apps installed at once per device** (App Store apps do not count; a second free Apple ID does not lift this device limit). Delete one of the sideloaded apps listed in the error (or another sideloaded app you no longer need) and install again. A paid Apple Developer account removes the limit. |
 
 ---
 

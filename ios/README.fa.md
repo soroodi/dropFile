@@ -63,7 +63,7 @@
 1. کل پروژه را در یک ریپازیتوری GitHub قرار بده؛ ورک‌فلو از قبل در `.github/workflows/ios-unsigned-build.yml` قرار دارد (نسخه کپی: `ios/ci/ios-unsigned-build.yml`).
 2. در تب **Actions** ریپو، ورک‌فلو **Build dropFile Host (unsigned iOS app)** را اجرا کن (workflow_dispatch). یک مک ابری رایگان آن را می‌سازد و فایل `DropFileHost-unsigned.ipa` را به‌عنوان artifact می‌دهد.
    - ورک‌فلو روی `runs-on: macos-15-intel` تنظیم شده است؛ رانر `macos-15` (arm64) ممکن است مدت زیادی در صف بماند و توسط گیت‌هاب کنسل شود.
-3. فایل `.ipa` را دانلود کن و با **[Sideloadly](https://sideloadly.io/)** (نسخه ویندوز هم دارد) یا **AltStore** با Apple ID خودت روی آیفون نصب کن. (نسخه رایگان Apple ID = ۷ روز اعتبار؛ با حساب پولی ۱ سال.)
+3. فایل `.ipa` را دانلود کن و با **[Sideloadly](https://sideloadly.io/)** (نسخه ویندوز هم دارد) یا **AltStore** با Apple ID خودت روی آیفون نصب کن. (نسخه رایگان Apple ID = ۷ روز اعتبار؛ با حساب پولی ۱ سال.) با **Apple ID رایگان** اپل حداکثر **۳ اپ sideload شده به‌صورت هم‌زمان روی هر دستگاه** را اجازه می‌دهد (و ۱۰ App ID جدید در هر ۷ روز)؛ اگر نصب با خطای `0xE8008021` / «maximum number of installed apps using a free developer profile» رد شد، اول یک اپ sideload شده دیگر را حذف کن (بخش عیب‌یابی را ببین).
 4. یا همین پروژه را در Xcode روی یک مک اجاره‌ای/ابری (مثلاً Codemagic) باز و Run کن.
 
 ---
@@ -169,6 +169,7 @@ sh ios/tests/run-core-tests.sh
 | دانلود روی آیفون کار نمی‌کند | لینک دانلود باید در Safari باز شود (اپ این کار را خودکار انجام می‌دهد)؛ اگر Safari هم مشکل داشت، پیش‌نمایش را ببین. |
 | لینک `http://127.0.0.1:3000` در Safari باز نمی‌شود | یعنی سرور/اپ دیگر در حال اجرا نیست؛ اپ dropFile را دوباره باز کن. |
 | اپ بعد از ۷ روز باز نمی‌شود | با Apple ID رایگان، امضای اپ ۷ روزه است؛ در Xcode دوباره Run کن (یا حساب Developer پولی بگیر). |
+| Sideloadly/AltStore: خطای `0xE8008021 ApplicationVerificationFailed` — «This device has reached the maximum number of installed apps using a free developer profile» | اپل برای Apple ID رایگان حداکثر **۳ اپ sideload شده به‌صورت هم‌زمان روی هر دستگاه** را اجازه می‌دهد (اپ‌های App Store حساب نمی‌شوند؛ Apple ID رایگان دوم هم این محدودیت دستگاه را برنمی‌دارد). یکی از اپ‌های sideload شده که در متن خطا آمده (یا هر اپ sideload شده دیگری که لازم نداری) را حذف کن و دوباره نصب کن؛ حساب Developer پولی این محدودیت را ندارد. |
 
 ---
 
