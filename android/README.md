@@ -8,7 +8,7 @@ This folder contains a native **Android (Kotlin)** app that runs dropFile inside
 
 The app is a sibling of the iOS host app in [`ios/`](../ios/README.md): it embeds the same web app (`public/`) and implements the same server contract, so a room hosted on Android behaves exactly like one hosted by the Node server or the iOS app.
 
-> **Important:** the APK in the repository root ([`DropFileHost-android-debug.apk`](../DropFileHost-android-debug.apk)) is built and unit-tested by the GitHub Actions workflow `.github/workflows/android-debug-build.yml` (copy in `android/ci/android-debug-build.yml`). It is **debug signed**, so it installs directly on any phone once "install unknown apps" is allowed — no Android Studio or SDK is needed on your computer.
+> **Important:** the APK in the repository root ([`DropFileHost-android-debug.apk`](../DropFileHost-android-debug.apk)) is built and unit-tested by the GitHub Actions workflow `.github/workflows/android-debug-build.yml` (copy in `android/ci/android-debug-build.yml`). It is **debug signed**, so it installs directly on any phone once "install unknown apps" is allowed — no Android Studio or SDK is needed on your computer. All builds use the pinned debug key in [`android/debug.keystore`](debug.keystore), so a newer APK installs over an older one in place.
 
 ---
 
@@ -172,7 +172,7 @@ The tests under `app/src/test/kotlin/` cover the same scenarios as `tests/api.te
 - **EngineFilesTest** — upload before pairing rejected, multipart uploads from both sides (UTF-8 file names, categories, HTML preview refused), per-role download URLs, download headers and bytes, text preview inline, `NO_FILE`, room close deleting files and notifying/closing sockets, expiry via the janitor, server ping and silent-socket timeout.
 - **HttpServerTest** — the real socket server end-to-end: static files, `HEAD`, health, room/pair/text over HTTP, chunked multipart upload, download/preview, keep-alive on one connection, pre-read 413 `BODY_TOO_LARGE`, 413 `FILE_TOO_LARGE` from the multipart parser, WebSocket handshake/Engine.IO open/connect ack/`room:snapshot`/ping-pong/close.
 
-**Validation status:** all **10 unit tests pass** (6 core — hashing, utils, messages, WebSocket/Socket.IO, multipart, JSON round-trip — plus 1 room, 1 files and 2 real-socket server tests) and the workflow builds the **debug-signed `DropFileHost-android-debug.apk`** on GitHub Actions (`ubuntu-latest`, JDK 17, Android platform 35). The APK embeds all 28 files from `public/`, the Kotlin core/server classes, ZXing core and the launcher icons. Running on a physical phone requires installing the APK as described above.
+**Validation status:** all **10 unit tests pass** (6 core — hashing, utils, messages, WebSocket/Socket.IO, multipart, JSON round-trip — plus 1 room, 1 files and 2 real-socket server tests) and the workflow builds the **debug-signed `DropFileHost-android-debug.apk`** on GitHub Actions (`ubuntu-latest`, JDK 17, Android platform 35). The APK embeds all 28 files from `public/`, the Kotlin core/server classes, ZXing core and the launcher icons. The APK has also been installed and run on a physical **POCO X3 NFC (Android 12 / MIUI 14)**: the embedded server came up on port 3000, a PC browser guest paired with the room, sent Persian text and a file which appeared in the phone UI with working download/preview URLs, the foreground-service notification (with **Stop hosting**) stayed up, and hosting survived the app going to the background. (The in-browser camera QR scan and the system file picker on the phone were not exercised in that check.)
 
 ---
 
@@ -180,7 +180,7 @@ The tests under `app/src/test/kotlin/` cover the same scenarios as `tests/api.te
 
 | Problem | Solution |
 | --- | --- |
-| The phone refuses to install the APK | Allow **"Install unknown apps"** for the app you opened the APK with (Settings → Apps → Special app access → Install unknown apps). Debug-signed APKs cannot update an app signed with another key — uninstall the old dropFile first. |
+| The phone refuses to install the APK | Allow **"Install unknown apps"** for the app you opened the APK with (Settings → Apps → Special app access → Install unknown apps). If Android reports a signature conflict (e.g. an APK from an older build signed with another debug key is installed), uninstall the old dropFile once — builds from this repository share the same pinned debug key, so later updates install over the top. |
 | Guests cannot open the page | Make sure both devices are on the same network (or the guest is connected to the phone's hotspot) and the phone's firewall/VPN is not blocking port 3000. Check the "Other network links" list on the waiting page. |
 | The waiting page says "No local network address found" | The phone is not connected to Wi-Fi/hotspot; connect, close the room and create it again. |
 | Guests disconnect when the app is in the background | Some phone brands kill background services aggressively. Allow dropFile to run in the background / disable battery optimization (Settings → Apps → dropFile → Battery → Unrestricted), and keep the ongoing notification. On Android 15+ hosting stops automatically after 6 hours of `dataSync` foreground service per day. |
@@ -195,7 +195,7 @@ The tests under `app/src/test/kotlin/` cover the same scenarios as `tests/api.te
 
 ## Limitations
 
-- **Debug signed:** the APK is signed with the Android debug key; it is fine for personal use/sideloading but not for Play Store publishing (a release keystore would be needed for that, and the Gradle project is ready for it).
+- **Debug signed:** the APK is signed with the project's debug key (`android/debug.keystore`, the standard `android`/`androiddebugkey` debug credentials, checked in on purpose so CI builds keep a stable signature); it is fine for personal use/sideloading but not for Play Store publishing (a release keystore would be needed for that, and the Gradle project is ready for it).
 - **Android 15+ foreground-service limit:** hosting in the background is a `dataSync` service limited to 6 hours per 24 hours; for long sessions keep the app open (the screen stays awake while hosting).
 - Local HTTP only (no built-in TLS); no end-to-end encryption, meant for trusted networks.
 - Without Wi-Fi or hotspot the phone gets no reachable IP for guests (mobile data alone is not enough).

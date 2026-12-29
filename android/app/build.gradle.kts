@@ -15,6 +15,18 @@ android {
         versionName = "1.0"
     }
 
+    // A pinned debug keystore (standard debug credentials) so every CI build
+    // has the same signature and newer APKs install over older ones in place.
+    // This is a throwaway debug key only — never use it for a release build.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
