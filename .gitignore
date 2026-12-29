@@ -23,3 +23,5 @@ android/local.properties
 android/.idea/
 *.iml
 *.apk
+# The prebuilt, debug-signed host APK is published at the repository root.
+!DropFileHost-android-debug.apk
