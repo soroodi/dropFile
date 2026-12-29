@@ -1,4 +1,4 @@
-# Builds an unsigned dropFile Host (.ipa) on a GitHub-hosted macOS runner, for
+﻿# Builds an unsigned dropFile Host (.ipa) on a GitHub-hosted macOS runner, for
 # people who do not own a Mac. Copy this file to `.github/workflows/` in your
 # repository, push, then run the "Build dropFile Host (unsigned iOS app)"
 # workflow from the Actions tab and download the `DropFileHost-unsigned-ipa`
@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - name: Checkout
