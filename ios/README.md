@@ -108,7 +108,7 @@ Notes:
 3. The other device connects to the iPhone's hotspot, scans the QR, or opens `http://172.20.10.1:3000` in its browser.
 4. The rest is the same as Mode 1.
 
-> Note: if you opened the app before turning on Wi-Fi/hotspot, wait a few seconds or close and recreate the room so the QR picks up the right network address. The "Other network links" button on the waiting page lists all current addresses of the iPhone.
+> Note: if you opened the app before turning on Wi-Fi/hotspot, wait a few seconds or close and recreate the room so the QR picks up the right network address. The waiting page shows the recommended room URL on one line (with a Copy link button) and the room code in large type under the QR.
 
 ### Important notes while hosting
 
