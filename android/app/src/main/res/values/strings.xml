@@ -17,4 +17,7 @@
     <string name="status_reload">Reload</string>
     <string name="file_chooser_title">Select files</string>
     <string name="external_open_failed">No app is available to open this link.</string>
+    <string name="fatal_title">dropFile could not start</string>
+    <string name="webview_unavailable">The Android System WebView is missing or disabled on this phone. Enable or update "Android System WebView" (or Chrome) from the Play Store, then reopen dropFile.</string>
+    <string name="fatal_detail">Details: %1$s</string>
 </resources>

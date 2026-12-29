@@ -61,6 +61,7 @@ class MainActivity : Activity(), HostController.Listener {
     private var loadErrorText: String? = null
     private var resumed = false
     private var messageAction: (() -> Unit)? = null
+    private var fatal = false
 
     // Pending WebView callbacks.
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
@@ -71,12 +72,20 @@ class MainActivity : Activity(), HostController.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupWindow()
-        buildViews()
+        try {
+            setupWindow()
+            if (!buildViews()) return
+        } catch (t: Throwable) {
+            showFatalError(t)
+            return
+        }
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+            try {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -118,10 +127,8 @@ class MainActivity : Activity(), HostController.Listener {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun buildViews() {
-        root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.window_bg)) }
-
-        webView = WebView(this).apply {
+    private fun createWebView(): WebView {
+        return WebView(this).apply {
             setBackgroundColor(getColor(R.color.window_bg))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -142,6 +149,20 @@ class MainActivity : Activity(), HostController.Listener {
             webViewClient = AppWebViewClient()
             webChromeClient = AppChromeClient()
             setDownloadListener(DownloadListener { url, _, _, _, _ -> openExternally(url) })
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun buildViews(): Boolean {
+        root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.window_bg)) }
+
+        // Some debloated or heavily customized ROMs have no working system WebView.
+        // Creating one would throw; show instructions instead of crashing the app.
+        webView = try {
+            createWebView()
+        } catch (t: Throwable) {
+            showFatalError(getString(R.string.webview_unavailable), t)
+            return false
         }
         root.addView(
             webView,
@@ -245,15 +266,49 @@ class MainActivity : Activity(), HostController.Listener {
             insets
         }
         setContentView(root)
+        return true
+    }
+
+    /**
+     * Last-resort screen: when the system WebView is missing/broken or the UI cannot be
+     * built at all, show a readable message instead of letting the process crash.
+     */
+    private fun showFatalError(message: String, cause: Throwable?) {
+        fatal = true
+        try {
+            val detail = cause?.let { (it.message ?: it.javaClass.simpleName).take(300) }
+            val fullText = if (detail.isNullOrBlank()) message else message + "\n\n" + getString(R.string.fatal_detail, detail)
+            val view = TextView(this).apply {
+                setBackgroundColor(0xFF071221.toInt())
+                setTextColor(0xFFEAF2FF.toInt())
+                textSize = 16f
+                gravity = Gravity.CENTER
+                setPadding(dp(24), dp(48), dp(24), dp(48))
+                text = fullText
+                setTextIsSelectable(true)
+            }
+            setContentView(view)
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun showFatalError(cause: Throwable) {
+        showFatalError(getString(R.string.fatal_title), cause)
     }
 
     // --- Lifecycle -----------------------------------------------------------
 
     override fun onStart() {
         super.onStart()
+        if (fatal) return
         controller.addListener(this)
         // Starting the foreground service keeps the host alive in the background.
-        HostService.start(this)
+        try {
+            HostService.start(this)
+        } catch (_: Throwable) {
+            // Some ROMs refuse a foreground-service start; keep hosting while the app is open.
+            controller.ensureStarted()
+        }
     }
 
     override fun onStop() {
@@ -263,6 +318,7 @@ class MainActivity : Activity(), HostController.Listener {
 
     override fun onResume() {
         super.onResume()
+        if (fatal) return
         resumed = true
         if (controller.phase == HostController.Phase.RUNNING) controller.refreshAddresses()
         render()
@@ -270,24 +326,30 @@ class MainActivity : Activity(), HostController.Listener {
 
     override fun onPause() {
         resumed = false
-        applyKeepScreenOn()
+        if (!fatal) applyKeepScreenOn()
         super.onPause()
     }
 
     override fun onDestroy() {
         controller.removeListener(this)
-        for (popup in popupRefs.toList()) {
-            try {
-                popup.destroy()
-            } catch (_: Exception) {
+        if (!fatal) {
+            for (popup in popupRefs.toList()) {
+                try {
+                    popup.destroy()
+                } catch (_: Exception) {
+                }
             }
+            popupRefs.clear()
         }
-        popupRefs.clear()
         super.onDestroy()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (fatal) {
+            finish()
+            return
+        }
         if (::webView.isInitialized && webView.canGoBack()) {
             webView.goBack()
         } else {
@@ -307,6 +369,7 @@ class MainActivity : Activity(), HostController.Listener {
     // --- Host state -> UI ----------------------------------------------------
 
     override fun onHostStateChanged() {
+        if (fatal) return
         render()
     }
 
@@ -370,7 +433,10 @@ class MainActivity : Activity(), HostController.Listener {
     }
 
     private fun hostStart() {
-        HostService.start(this)
+        try {
+            HostService.start(this)
+        } catch (_: Throwable) {
+        }
         controller.ensureStarted()
     }
 

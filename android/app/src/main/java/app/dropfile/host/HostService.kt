@@ -51,8 +51,25 @@ class HostService : Service() {
                 return START_NOT_STICKY
             }
             else -> {
-                startForeground(NOTIFICATION_ID, buildNotification())
-                controller.setServiceListener { updateNotification() }
+                val notification = try {
+                    buildNotification()
+                } catch (_: Throwable) {
+                    null
+                }
+                if (notification != null) {
+                    try {
+                        startForeground(NOTIFICATION_ID, notification)
+                        controller.setServiceListener { updateNotification() }
+                    } catch (_: Throwable) {
+                        // The ROM refused the foreground notification; stop the service
+                        // quietly so the visible app can still host in the foreground.
+                        controller.setServiceListener(null)
+                        stopSelf()
+                    }
+                } else {
+                    controller.setServiceListener(null)
+                    stopSelf()
+                }
                 controller.ensureStarted()
             }
         }

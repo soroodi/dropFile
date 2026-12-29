@@ -11,8 +11,8 @@ android {
         applicationId = "app.dropfile.host"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     // A pinned debug keystore (standard debug credentials) so every CI build
@@ -47,9 +47,13 @@ android {
     sourceSets["main"].assets.srcDirs("../../public")
 
     testOptions {
-        unitTests.all {
-            it.testLogging {
-                events("passed", "skipped", "failed")
+        unitTests {
+            // Required by Robolectric to launch the real Activity/Service on several API levels.
+            isIncludeAndroidResources = true
+            all {
+                it.testLogging {
+                    events("passed", "skipped", "failed")
+                }
             }
         }
     }
@@ -61,4 +65,6 @@ dependencies {
 
     // The core/server packages are plain Kotlin/JVM and are unit tested on the JVM.
     testImplementation("junit:junit:4.13.2")
+    // Launches MainActivity/HostService on simulated Android 13 and 15 devices.
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
