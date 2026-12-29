@@ -100,6 +100,7 @@ export function renderSender(root, ctx = {}) {
 
   function cleanup() {
     destroyed = true;
+    unbindLinkFit();
     destroyActiveRoom();
     teardownWaitingSocket();
   }
@@ -116,7 +117,44 @@ export function renderSender(root, ctx = {}) {
   function afterInfo() {
     if (destroyed) return;
     if (viewer === 'setup') updateSetupNetworkNote();
-    else if (viewer === 'waiting') renderAlternateLinks();
+  }
+
+  // The room URL must always sit on one line: shrink its font just enough to
+  // fit the full address, without truncation or overlap with the copy button.
+  let linkResizeHandler = null;
+
+  function unbindLinkFit() {
+    if (linkResizeHandler) {
+      window.removeEventListener('resize', linkResizeHandler);
+      linkResizeHandler = null;
+    }
+  }
+
+  function fitLinkText() {
+    const el = refs.linkText;
+    if (!el) return;
+    const maxSize = window.matchMedia && window.matchMedia('(max-width: 600px)').matches ? 17 : 15.2;
+    const minSize = 9;
+    let size = maxSize;
+    el.style.fontSize = size + 'px';
+    let guard = 0;
+    while (el.scrollWidth > el.clientWidth + 0.5 && size > minSize && guard < 40) {
+      size = Math.max(minSize, size - 0.5);
+      el.style.fontSize = size.toFixed(1) + 'px';
+      guard += 1;
+    }
+  }
+
+  function bindLinkFit() {
+    unbindLinkFit();
+    linkResizeHandler = () => fitLinkText();
+    window.addEventListener('resize', linkResizeHandler);
+    fitLinkText();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!destroyed && viewer === 'waiting') fitLinkText();
+      }).catch(() => {});
+    }
   }
 
   function applyHostState(state) {
@@ -132,6 +170,7 @@ export function renderSender(root, ctx = {}) {
   // Setup view
   // -------------------------------------------------------------------------
   function renderSetup(notice = '', noticeType = 'info') {
+    unbindLinkFit();
     teardownWaitingSocket();
     destroyActiveRoom();
     viewer = 'setup';
@@ -195,10 +234,6 @@ export function renderSender(root, ctx = {}) {
     });
 
     const page = h('div', { class: 'sender-page setup-page' },
-      h('div', { class: 'page-head' },
-        h('a', { class: 'back-link', href: '/', dataset: { link: '' } }, icon('arrowRight'), t('common.backHome')),
-        h('span', { class: 'eyebrow eyebrow-sm' }, icon('plus'), t('sender.eyebrowCreate'))
-      ),
       h('section', { class: 'center-stage' },
         h('div', { class: 'card setup-card' },
           h('div', { class: 'setup-icon-wrap' },
@@ -442,14 +477,10 @@ export function renderSender(root, ctx = {}) {
       onClick: () => void closeRoom()
     }, icon('power'), t('sender.closeRoom'));
 
-    const altSlot = h('div', { class: 'alt-links' });
+    const linkText = h('code', { class: 'link-text', dir: 'ltr', title: joinUrl || '' }, joinUrl || '—');
     const codeHost = h('div', { class: 'code-host' }, codeRow);
 
     const page = h('div', { class: 'sender-page waiting-page' },
-      h('div', { class: 'page-head' },
-        h('a', { class: 'back-link', href: '/', dataset: { link: '' } }, icon('arrowRight'), t('common.backHome')),
-        h('span', { class: 'eyebrow eyebrow-sm' }, icon('qr'), t('sender.roomReady'))
-      ),
       h('div', { class: 'waiting-grid' },
         h('section', { class: 'card qr-card' },
           h('div', { class: 'step-head' },
@@ -475,7 +506,7 @@ export function renderSender(root, ctx = {}) {
             h('code', { class: 'qr-room-code-value', dir: 'ltr' }, room?.displayCode || '—')
           ),
           h('div', { class: 'link-box' },
-            h('code', { class: 'link-text', dir: 'ltr', title: joinUrl || '' }, joinUrl || '—'),
+            linkText,
             copyButton
           ),
           localOnly
@@ -484,33 +515,22 @@ export function renderSender(root, ctx = {}) {
                 h('span', null, t('sender.localOnlyWarn'))
               )
             : null,
-          h('details', { class: 'alt-details' },
-            h('summary', null, icon('wifi'), t('sender.otherLinks')),
-            altSlot
-          ),
-          h('p', { class: 'qr-footnote' }, icon('info'), t('sender.qrFootnote'))
+          h('p', { class: 'qr-footnote' }, icon('shield'), t('sender.securityCodeAfterJoin'))
         ),
         h('section', { class: 'card code-card' },
           h('div', { class: 'step-head' },
             h('span', { class: 'step-pill' }, faNum(2)),
             h('div', null,
-              h('h2', null, t('sender.codeTitle')),
-              h('p', null, t('sender.codeDesc'))
+              h('h2', null, t('sender.codeTitle'))
             )
           ),
           codeHost,
-          h('div', { class: 'code-note' }, icon('shield'), t('sender.codeNote')),
           h('div', { class: 'code-actions' }, regenButton, closeButton),
           h('div', { class: 'session-facts' },
             h('div', { class: 'fact-row' },
               h('span', null, t('sender.ttlLabel')),
               h('span', null, room ? t('sender.ttlValue', { ttl: formatTtl(room.ttlMinutes) }) : '—')
             )
-          ),
-          h('ol', { class: 'how-list' },
-            h('li', null, t('sender.how1')),
-            h('li', null, t('sender.how2')),
-            h('li', null, t('sender.how3'))
           )
         )
       )
@@ -521,10 +541,10 @@ export function renderSender(root, ctx = {}) {
       codeHost,
       regenButton,
       closeButton,
-      altSlot,
-      copyButton
+      copyButton,
+      linkText
     };
-    renderAlternateLinks();
+    bindLinkFit();
   }
 
   function updateWaitingCode() {
@@ -537,33 +557,6 @@ export function renderSender(root, ctx = {}) {
         role: 'img',
         'aria-label': t('sender.codeAria', { code: digits.join(' ') })
       }, digits.map((digit, index) => h('span', { class: 'pair-digit', style: { '--i': index } }, digit)))
-    );
-  }
-
-  function renderAlternateLinks() {
-    const slot = refs.altSlot;
-    if (!slot || !room) return;
-    const urls = [];
-    for (const item of info?.addresses || []) {
-      const url = `${item.url}/r/${room.code}`;
-      if (url !== joinUrl && !urls.includes(url)) urls.push(url);
-    }
-    if (!urls.length) {
-      slot.replaceChildren(h('p', { class: 'hint' }, t('sender.noAltLinks')));
-      return;
-    }
-    slot.replaceChildren(
-      ...urls.map((url) =>
-        h('div', { class: 'alt-link-row' },
-          h('code', { dir: 'ltr' }, url),
-          h('button', {
-            class: 'btn btn-soft btn-sm',
-            type: 'button',
-            'aria-label': t('sender.copyLink'),
-            onClick: () => copyWithToast(url, t('sender.linkCopiedShort'))
-          }, icon('copy'), t('common.copy'))
-        )
-      )
     );
   }
 

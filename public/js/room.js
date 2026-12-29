@@ -504,10 +504,6 @@ export function mountRoom({ root, token, role, room: initialRoom, items: initial
 
     // Order (mobile and desktop): room items first, then file sending, then text sending.
     const page = h('div', { class: 'sender-page room-page shared-room' },
-      h('div', { class: 'page-head' },
-        h('a', { class: 'back-link', href: '/', dataset: { link: '' } }, icon('arrowRight'), t('common.backHome')),
-        h('span', { class: 'eyebrow eyebrow-sm' }, icon('shield'), t('room.eyebrow'))
-      ),
       connectionBar,
       netBanner,
       itemsCard,

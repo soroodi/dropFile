@@ -90,7 +90,10 @@
   --ok-border: rgba(16, 185, 129, 0.26);
 
   --ring: rgba(22, 104, 229, 0.18);
-  --topbar-bg: rgba(242, 247, 254, 0.78);
+  --topbar-bg: rgba(242, 247, 254, 0.62);
+  --glass-pill: rgba(255, 255, 255, 0.58);
+  --glass-border: rgba(16, 44, 86, 0.14);
+  --glass-shadow: 0 12px 28px -18px rgba(14, 42, 92, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 22px 44px -30px rgba(18, 52, 104, 0.30);
   --shadow-soft: 0 12px 26px -18px rgba(18, 52, 104, 0.28);
@@ -168,7 +171,10 @@
   --ok-border: rgba(45, 212, 191, 0.26);
 
   --ring: rgba(76, 155, 255, 0.28);
-  --topbar-bg: rgba(7, 18, 33, 0.78);
+  --topbar-bg: rgba(7, 18, 33, 0.62);
+  --glass-pill: rgba(26, 44, 72, 0.72);
+  --glass-border: rgba(160, 196, 255, 0.22);
+  --glass-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 50px -30px rgba(0, 0, 0, 0.65);
   --shadow-soft: 0 14px 30px -20px rgba(0, 0, 0, 0.6);
@@ -413,77 +419,75 @@ code {
 }
 
 /* --------------------------------------------------------------------------
-   5. Top bar
+   5. Top bar — floating frosted-glass capsules. Physical positions are fixed
+   in both languages: theme toggle on the left, the dropFile + network status
+   capsule in the center, language toggle on the right.
    -------------------------------------------------------------------------- */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--topbar-bg);
-  -webkit-backdrop-filter: saturate(150%) blur(18px);
-  backdrop-filter: saturate(150%) blur(18px);
-  border-bottom: 1px solid var(--border);
   padding-top: env(safe-area-inset-top);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: saturate(160%) blur(22px);
+  backdrop-filter: saturate(160%) blur(22px);
+  border-bottom: 1px solid var(--border);
 }
 
 .topbar-inner {
+  direction: ltr;
   max-width: 1180px;
   margin-inline: auto;
-  padding: 0.65rem clamp(0.9rem, 3vw, 2rem);
-  display: flex;
+  padding: 0.55rem clamp(0.75rem, 3vw, 2rem);
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
+  gap: 0.7rem;
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  text-decoration: none;
-  color: inherit;
-  border-radius: 14px;
-  min-width: 0;
-}
-
-.brand-logo {
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: 13px;
-  box-shadow: 0 10px 22px -12px rgba(22, 104, 229, 0.65);
-}
-
-.brand-text {
+.topbar-pill {
+  justify-self: center;
+  direction: ltr;
+  width: min(100%, 22rem);
+  min-height: 46px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.35;
-  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  padding: 0.34rem 1.35rem 0.38rem;
+  border-radius: 999px;
+  background: var(--glass-pill);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  text-align: center;
 }
 
-.brand-text strong {
-  font-size: 1.1rem;
+[dir='rtl'] .topbar-pill {
+  direction: rtl;
+}
+
+.topbar-brand {
+  font-size: 1.08rem;
   font-weight: 850;
   letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--text);
+  text-decoration: none;
   direction: ltr;
-  text-align: start;
   unicode-bidi: isolate;
-  align-self: flex-start;
+  border-radius: 8px;
 }
 
-.brand-text small {
-  font-size: 0.72rem;
-  color: var(--muted);
-  font-weight: 500;
-  white-space: nowrap;
+.topbar-brand:hover {
+  color: var(--primary);
 }
 
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex: none;
+.topbar-brand:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .net-pill {
@@ -536,17 +540,33 @@ code {
   border-color: rgba(220, 60, 75, 0.25);
 }
 
+/* Inside the header capsule the network status is plain text with its dot. */
+.topbar-pill .net-pill {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .icon-btn {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   flex: none;
   display: inline-grid;
   place-items: center;
-  border-radius: 13px;
-  border: 1px solid var(--border);
-  background: var(--card);
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-pill);
   color: var(--text-soft);
   cursor: pointer;
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
   transition: transform 0.15s ease, background 0.2s, border-color 0.2s, color 0.2s;
 }
 
@@ -567,7 +587,7 @@ code {
 
 .lang-btn {
   font-weight: 800;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   letter-spacing: 0.02em;
   line-height: 1;
 }
@@ -575,6 +595,15 @@ code {
 .lang-btn span {
   display: inline-block;
   unicode-bidi: isolate;
+}
+
+/* PWA install prompt: floating chip, shown only when the browser offers it. */
+.install-btn {
+  position: fixed;
+  inset-inline-start: 0.9rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 60;
+  box-shadow: var(--shadow-float);
 }
 
 .install-btn[hidden] {
@@ -1961,7 +1990,7 @@ code {
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   gap: 1.25rem;
-  align-items: stretch;
+  align-items: start;
 }
 
 .qr-card {
@@ -2129,11 +2158,12 @@ code {
   -webkit-user-select: all;
 }
 
-/* The room link is never truncated: it wraps onto as many lines as needed and
-   the copy button sits beside it on wide screens and below it on phones. */
+/* The room link always stays on one line: sender.js shrinks its font just
+   enough to fit the complete URL, and the copy button sits beside it on wide
+   screens and below it on phones. */
 .link-box {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.55rem;
   width: 100%;
@@ -2145,19 +2175,20 @@ code {
 }
 
 .link-text {
-  flex: 1 1 15rem;
+  flex: 1 1 auto;
   min-width: 0;
   padding: 0.3rem 0.5rem;
   color: var(--text);
   font-size: 0.95rem;
   font-weight: 600;
-  line-height: 1.55;
-  letter-spacing: 0.01em;
+  line-height: 1.5;
+  letter-spacing: 0;
   direction: ltr;
   text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
   user-select: all;
   -webkit-user-select: all;
 }
@@ -4691,44 +4722,29 @@ code {
 }
 
 @media (max-width: 600px) {
-  .brand-text small {
-    display: none;
-  }
-
-  .brand-logo {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-  }
-
-  .brand-text strong {
-    font-size: 1.02rem;
-  }
-
-  .topbar-actions {
-    gap: 0.3rem;
-  }
-
-  .net-pill {
-    padding: 0.3rem 0.55rem;
-    font-size: 0.7rem;
-    max-width: 7.2rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .install-btn {
-    padding-inline: 0.55rem;
-  }
-
-  .install-btn span:last-child {
-    display: none;
+  .topbar-inner {
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    gap: 0.55rem;
+    padding: 0.5rem 0.75rem;
   }
 
   .icon-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .topbar-pill {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.28rem 0.85rem 0.32rem;
+  }
+
+  .topbar-brand {
+    font-size: 1rem;
+  }
+
+  .topbar-pill .net-pill {
+    font-size: 0.7rem;
   }
 
   .btn-xl {
@@ -4871,27 +4887,27 @@ code {
     font-size: clamp(1.65rem, 8vw, 2.15rem);
   }
 
-  /* On phones the link takes full width and the copy button stacks below it,
-     so the whole URL stays readable and nothing overlaps it. */
+  /* On phones the link takes the full box width on one line (auto-fitted by
+     sender.js) and the copy button stacks below it without overlapping. */
   .link-box {
     flex-direction: column;
     align-items: stretch;
-    padding: 0.6rem;
+    padding: 0.5rem;
   }
 
   .link-text {
     flex: 0 0 auto;
-    padding: 0.25rem 0.2rem 0;
-    font-size: 1rem;
-    line-height: 1.6;
+    width: 100%;
+    padding: 0.2rem 0.1rem 0;
+    line-height: 1.45;
     text-align: center;
   }
 
   .copy-link-btn {
     width: 100%;
-    min-height: 44px;
+    min-height: 42px;
     justify-content: center;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
 
   .qr-card,
@@ -5095,6 +5111,11 @@ code {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .topbar {
     background: var(--bg);
+  }
+
+  .topbar-pill,
+  .icon-btn {
+    background: var(--card-strong);
   }
 
   .card,

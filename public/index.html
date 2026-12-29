@@ -33,32 +33,28 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/" data-link aria-label="dropFile — Home" data-i18n-aria-label="shell.brandAria">
-        <img class="brand-logo" src="/icons/logo.svg" width="42" height="42" alt="">
-        <span class="brand-text">
-          <strong>dropFile</strong>
-          <small data-i18n="shell.brandSmall">Local network transfer</small>
-        </span>
-      </a>
+      <button class="icon-btn glass-btn" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+        <span class="icon" id="themeToggleIcon" aria-hidden="true"></span>
+      </button>
 
-      <div class="topbar-actions">
+      <div class="topbar-pill">
+        <a class="topbar-brand" href="/" data-link aria-label="dropFile — Home" data-i18n-aria-label="shell.brandAria">dropFile</a>
         <span class="net-pill" id="netPill" data-state="checking" title="Local network status" data-i18n-title="shell.netCheckingTitle">
           <span class="net-dot" aria-hidden="true"></span>
           <span id="netPillText" data-i18n="shell.netChecking">Checking network…</span>
         </span>
-        <button class="btn btn-soft btn-sm install-btn" id="installBtn" type="button" hidden>
-          <span class="icon" data-icon="download" aria-hidden="true"></span>
-          <span data-i18n="shell.install">Install app</span>
-        </button>
-        <button class="icon-btn lang-btn" id="langToggle" type="button" aria-label="تغییر زبان به فارسی" title="تغییر زبان به فارسی">
-          <span id="langToggleText">فا</span>
-        </button>
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
-          <span class="icon" id="themeToggleIcon" aria-hidden="true"></span>
-        </button>
       </div>
+
+      <button class="icon-btn glass-btn lang-btn" id="langToggle" type="button" aria-label="تغییر زبان به فارسی" title="تغییر زبان به فارسی">
+        <span id="langToggleText">فا</span>
+      </button>
     </div>
   </header>
+
+  <button class="btn btn-soft btn-sm install-btn" id="installBtn" type="button" hidden>
+    <span class="icon" data-icon="download" aria-hidden="true"></span>
+    <span data-i18n="shell.install">Install app</span>
+  </button>
 
   <main id="app" class="app" tabindex="-1">
     <div class="route-loading" role="status">

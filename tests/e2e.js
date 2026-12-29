@@ -300,31 +300,48 @@ async function main() {
     }, qrDataUrl);
     assert.equal(qrDecoded, joinUrl, 'QR must encode the room join URL');
     assert.equal(await host.locator('.qr-status-pill').isVisible(), true);
-    // The room code lives directly under the QR, and the URL is complete (never ellipsized).
+    // The room code lives directly under the QR, the URL stays complete on one line,
+    // and the extra explanation blocks were replaced by a short security-code hint.
     const desktopWaitingLayout = await host.evaluate(() => {
       const qr = document.querySelector('.qr-image').getBoundingClientRect();
       const code = document.querySelector('.qr-room-code-value');
       const codeBox = code.getBoundingClientRect();
       const linkEl = document.querySelector('.link-text');
       const link = linkEl.getBoundingClientRect();
+      const linkStyle = getComputedStyle(linkEl);
+      const lineHeight = parseFloat(linkStyle.lineHeight) || parseFloat(linkStyle.fontSize) * 1.2;
       const copy = document.querySelector('.copy-link-btn').getBoundingClientRect();
       return {
         codeBelowQr: codeBox.top >= qr.bottom - 1,
         codeInQrCard: Boolean(code.closest('.qr-card')),
         codeText: code.textContent.trim(),
         codeFont: parseFloat(getComputedStyle(code).fontSize),
-        linkClipped: linkEl.scrollWidth > linkEl.clientWidth + 1 || getComputedStyle(linkEl).textOverflow === 'ellipsis',
+        linkFont: parseFloat(linkStyle.fontSize),
+        linkLines: Math.round(link.height / lineHeight),
+        linkWhiteSpace: linkStyle.whiteSpace,
+        linkClipped: linkEl.scrollWidth > linkEl.clientWidth + 1,
         overlap:
           Math.min(link.right, copy.right) - Math.max(link.left, copy.left) > 1 &&
-          Math.min(link.bottom, copy.bottom) - Math.max(link.top, copy.top) > 1
+          Math.min(link.bottom, copy.bottom) - Math.max(link.top, copy.top) > 1,
+        altSections: document.querySelectorAll('.alt-details, .alt-links').length,
+        codeExtras: document.querySelectorAll('.code-note, .how-list, .code-card .step-head p').length,
+        pageHead: document.querySelectorAll('.page-head').length,
+        footnote: (document.querySelector('.qr-footnote')?.textContent || '').trim()
       };
     });
     assert.equal(desktopWaitingLayout.codeBelowQr, true, 'room code must be under the QR code');
     assert.equal(desktopWaitingLayout.codeInQrCard, true, 'room code must be in the QR card');
     assert.equal(desktopWaitingLayout.codeText, roomCode);
     assert.ok(desktopWaitingLayout.codeFont >= 24, `room code font too small: ${desktopWaitingLayout.codeFont}`);
+    assert.equal(desktopWaitingLayout.linkLines, 1, 'room URL must fit on one line on desktop');
+    assert.equal(desktopWaitingLayout.linkWhiteSpace, 'nowrap');
+    assert.ok(desktopWaitingLayout.linkFont >= 10, `room URL font too small on desktop: ${desktopWaitingLayout.linkFont}`);
     assert.equal(desktopWaitingLayout.linkClipped, false, 'room URL must not be truncated on desktop');
     assert.equal(desktopWaitingLayout.overlap, false, 'copy button must not overlap the room URL');
+    assert.equal(desktopWaitingLayout.altSections, 0, '"Other network links" section must be removed');
+    assert.equal(desktopWaitingLayout.codeExtras, 0, 'security code card must stay concise');
+    assert.equal(desktopWaitingLayout.pageHead, 0, 'no "Room is ready" / "Back to home" row under the header');
+    assert.match(desktopWaitingLayout.footnote, /کد امنیتی/);
     await assertNoOverflow(host, 'host waiting desktop');
     await screenshot(host, '03-host-waiting-desktop-light');
 
@@ -522,30 +539,49 @@ async function main() {
       'desktop (RTL): the file card sits to the right of the text card (first in reading order)'
     );
 
-    step('Persian (RTL) header and room connection text sit next to their logos without extra gaps');
+    step('Frosted-glass header: theme left, dropFile + network pill center, language right, no logo');
     assert.equal(await host.locator('.site-footer').count(), 0, 'the site footer is removed');
     assert.equal(await guest.locator('.site-footer').count(), 0, 'the site footer is removed on mobile too');
     for (const [label, page] of [['host', host], ['guest', guest]]) {
       const layout = await page.evaluate(() => {
-        const logo = document.querySelector('.brand-logo').getBoundingClientRect();
-        const strong = document.querySelector('.brand-text strong');
-        const brandRange = document.createRange();
-        brandRange.selectNodeContents(strong);
-        const brandText = brandRange.getBoundingClientRect();
-        const avatar = document.querySelector('.conn-who .avatar').getBoundingClientRect();
+        const rect = (el) => el.getBoundingClientRect();
+        const theme = rect(document.querySelector('#themeToggle'));
+        const pill = rect(document.querySelector('.topbar-pill'));
+        const lang = rect(document.querySelector('#langToggle'));
+        const brand = rect(document.querySelector('.topbar-brand'));
+        const net = rect(document.querySelector('#netPill'));
+        const pillStyle = getComputedStyle(document.querySelector('.topbar-pill'));
+        const avatar = rect(document.querySelector('.conn-who .avatar'));
         const name = document.querySelector('.conn-name');
         const nameRange = document.createRange();
         nameRange.selectNodeContents(name);
         const nameText = nameRange.getBoundingClientRect();
         return {
-          brandGap: logo.left - brandText.right,
+          themeLeft: theme.right <= pill.left + 1,
+          langRight: lang.left >= pill.right - 1,
+          brandAboveNet: brand.bottom <= net.top + 1,
+          pillCentered: Math.abs((pill.left + pill.right) / 2 - window.innerWidth / 2) < 24,
+          brandText: document.querySelector('.topbar-brand').textContent.trim(),
+          brandHref: document.querySelector('.topbar-brand').getAttribute('href'),
+          netInsidePill: document.querySelector('.topbar-pill').contains(document.querySelector('#netPill')),
+          logoCount: document.querySelectorAll('.topbar img, .brand-logo').length,
+          blur: pillStyle.backdropFilter || pillStyle.webkitBackdropFilter || '',
+          pillBg: pillStyle.backgroundColor,
+          pageHeads: document.querySelectorAll('.page-head').length,
           nameGap: avatar.left - nameText.right
         };
       });
-      assert.ok(
-        layout.brandGap >= 4 && layout.brandGap <= 18,
-        `${label}: brand text sits next to the logo in RTL (gap ${layout.brandGap}px)`
-      );
+      assert.equal(layout.brandText, 'dropFile', `${label}: brand name in the center capsule`);
+      assert.equal(layout.brandHref, '/', `${label}: brand name links home`);
+      assert.equal(layout.themeLeft, true, `${label}: theme toggle sits on the physical left`);
+      assert.equal(layout.langRight, true, `${label}: language toggle sits on the physical right`);
+      assert.equal(layout.brandAboveNet, true, `${label}: network status sits under the brand name`);
+      assert.equal(layout.netInsidePill, true, `${label}: network pill lives inside the center capsule`);
+      assert.equal(layout.pillCentered, true, `${label}: center capsule is horizontally centered`);
+      assert.equal(layout.logoCount, 0, `${label}: the header has no logo image`);
+      assert.match(layout.blur, /blur\(/, `${label}: header capsules use frosted-glass blur`);
+      assert.notEqual(layout.pillBg, 'rgba(0, 0, 0, 0)', `${label}: capsule has a translucent glass fill`);
+      assert.equal(layout.pageHeads, 0, `${label}: "Room is ready" / "Back to home" row is removed`);
       assert.ok(
         layout.nameGap >= 6 && layout.nameGap <= 20,
         `${label}: peer name sits next to the device icon in RTL (gap ${layout.nameGap}px)`
@@ -1168,7 +1204,7 @@ async function main() {
     // -----------------------------------------------------------------------
     // 14b. Mobile waiting layout + hardware back bridge (Android host WebView)
     // -----------------------------------------------------------------------
-    step('Mobile waiting page: full URL, copy button below it, big room code under the QR');
+    step('Mobile waiting page: full URL on one line, copy button below it, big room code under the QR');
     const androidCtx = await browser.newContext({
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 2,
@@ -1191,34 +1227,47 @@ async function main() {
     await assertNoOverflow(androidHost, 'mobile host waiting');
 
     const androidWaitingLayout = await androidHost.evaluate(() => {
-
       const qr = document.querySelector('.qr-image').getBoundingClientRect();
       const codeEl = document.querySelector('.qr-room-code-value');
       const code = codeEl.getBoundingClientRect();
       const linkEl = document.querySelector('.link-text');
       const link = linkEl.getBoundingClientRect();
-      const copy = document.querySelector('.copy-link-btn').getBoundingClientRect();
       const linkStyle = getComputedStyle(linkEl);
+      const lineHeight = parseFloat(linkStyle.lineHeight) || parseFloat(linkStyle.fontSize) * 1.2;
+      const copy = document.querySelector('.copy-link-btn').getBoundingClientRect();
       return {
         codeBelowQr: code.top >= qr.bottom - 1,
         codeInQrCard: Boolean(codeEl.closest('.qr-card')),
         codeFont: parseFloat(getComputedStyle(codeEl).fontSize),
         linkFont: parseFloat(linkStyle.fontSize),
         linkText: linkEl.textContent.trim(),
-        linkClipped: linkEl.scrollWidth > linkEl.clientWidth + 1 || linkStyle.textOverflow === 'ellipsis',
+        linkLines: Math.round(link.height / lineHeight),
+        linkWhiteSpace: linkStyle.whiteSpace,
+        linkClipped: linkEl.scrollWidth > linkEl.clientWidth + 1,
         copyBelowLink: copy.top >= link.bottom - 1,
         overlap:
           Math.min(link.right, copy.right) - Math.max(link.left, copy.left) > 1 &&
-          Math.min(link.bottom, copy.bottom) - Math.max(link.top, copy.top) > 1
+          Math.min(link.bottom, copy.bottom) - Math.max(link.top, copy.top) > 1,
+        altSections: document.querySelectorAll('.alt-details, .alt-links').length,
+        codeExtras: document.querySelectorAll('.code-note, .how-list, .code-card .step-head p').length,
+        footnote: (document.querySelector('.qr-footnote')?.textContent || '').trim()
       };
     });
     assert.equal(androidWaitingLayout.codeBelowQr, true, 'room code must sit directly below the QR code on mobile');
     assert.equal(androidWaitingLayout.codeInQrCard, true, 'room code must be inside the QR card on mobile');
     assert.ok(androidWaitingLayout.codeFont >= 26, `room code font too small on mobile: ${androidWaitingLayout.codeFont}`);
-    assert.ok(androidWaitingLayout.linkFont >= 15.5, `room URL font too small on mobile: ${androidWaitingLayout.linkFont}`);
+    assert.equal(androidWaitingLayout.linkLines, 1, 'the room URL must fit on a single line on mobile');
+    assert.equal(androidWaitingLayout.linkWhiteSpace, 'nowrap');
+    assert.ok(
+      androidWaitingLayout.linkFont >= 11,
+      `room URL font too small on mobile: ${androidWaitingLayout.linkFont} (text ${androidWaitingLayout.linkText})`
+    );
     assert.equal(androidWaitingLayout.linkClipped, false, 'the room URL must be complete (not truncated) on mobile');
     assert.equal(androidWaitingLayout.copyBelowLink, true, 'the copy button must sit below the URL on mobile');
     assert.equal(androidWaitingLayout.overlap, false, 'the copy button must not overlap the URL on mobile');
+    assert.equal(androidWaitingLayout.altSections, 0, '"Other network links" section must be removed on mobile');
+    assert.equal(androidWaitingLayout.codeExtras, 0, 'security code card must stay concise on mobile');
+    assert.match(androidWaitingLayout.footnote, /security code/i);
     await screenshot(androidHost, '30-host-waiting-mobile-en-dark');
 
     step('Android back bridge: confirm closes the waiting room and returns to the main setup screen');
