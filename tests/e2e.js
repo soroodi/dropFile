@@ -56,6 +56,21 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** Seeds saved language/theme preferences before any page script runs. */
+async function seedPrefs(context, { lang, theme } = {}) {
+  await context.addInitScript(
+    ({ lang, theme }) => {
+      try {
+        if (lang) localStorage.setItem('dropfile:lang', lang);
+        if (theme) localStorage.setItem('dropfile:theme', theme);
+      } catch {
+        // Ignore storage errors on non-origin documents.
+      }
+    },
+    { lang: lang || null, theme: theme || null }
+  );
+}
+
 async function waitForToastsGone(page, timeout = 8000) {
   const started = Date.now();
   while (Date.now() - started < timeout) {
@@ -189,12 +204,40 @@ async function main() {
     });
     await mobileContext.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseUrl }).catch(() => {});
     await desktopContext.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseUrl }).catch(() => {});
+    // The Persian end-to-end flow opts into Persian + light theme explicitly;
+    // the defaults (English + dark) are verified separately below.
+    await seedPrefs(desktopContext, { lang: 'fa', theme: 'light' });
+    await seedPrefs(mobileContext, { lang: 'fa', theme: 'light' });
 
     const host = await desktopContext.newPage();
     const guest = await mobileContext.newPage();
     const errors = [...watchPage(host, 'host'), ...watchPage(guest, 'guest')];
     host.on('dialog', (dialog) => dialog.dismiss());
     guest.on('dialog', (dialog) => dialog.dismiss());
+
+    // -----------------------------------------------------------------------
+    // 0. Defaults: English UI + dark theme for fresh visitors
+    // -----------------------------------------------------------------------
+    step('Defaults: a fresh visitor gets English UI and dark theme regardless of browser language/theme');
+    const defaultsCtx = await browser.newContext({
+      viewport: { width: 1024, height: 720 },
+      locale: 'fa-IR',
+      colorScheme: 'light'
+    });
+    const defaultsPage = await defaultsCtx.newPage();
+    const defaultsErrors = watchPage(defaultsPage, 'defaults');
+    await defaultsPage.goto(baseUrl, { waitUntil: 'networkidle' });
+    await defaultsPage.waitForSelector('.hero-title');
+    assert.equal(await defaultsPage.getAttribute('html', 'lang'), 'en', 'default language is English');
+    assert.equal(await defaultsPage.getAttribute('html', 'dir'), 'ltr', 'default direction is LTR');
+    assert.equal(await defaultsPage.getAttribute('html', 'data-theme'), 'dark', 'default theme is dark');
+    assert.equal(await defaultsPage.title(), 'dropFile | Fast local file & text transfer');
+    assert.match(await defaultsPage.locator('.hero-title').innerText(), /Share files and text/i);
+    assert.equal(await defaultsPage.locator('#langToggleText').innerText(), 'فا');
+    assert.equal(await defaultsPage.locator('.site-footer').count(), 0, 'footer is removed');
+    await assertNoOverflow(defaultsPage, 'defaults page');
+    await defaultsCtx.close();
+    errors.push(...defaultsErrors);
 
     // -----------------------------------------------------------------------
     // 1. Home page (desktop)
@@ -741,6 +784,7 @@ async function main() {
       userAgent: IPHONE_UA,
       locale: 'fa-IR'
     });
+    await seedPrefs(strangerContext, { lang: 'fa' });
     const stranger = await strangerContext.newPage();
     const strangerErrors = watchPage(stranger, 'stranger');
     await stranger.goto(`${baseUrl}/r/${roomCode.replace('-', '')}`, { waitUntil: 'networkidle' });
@@ -753,6 +797,7 @@ async function main() {
     // Also verify the deep link renders on a direct load (SPA fallback).
     step('Unknown route shows the Persian not-found view');
     const notFoundContext = await browser.newContext({ viewport: { width: 1024, height: 720 }, locale: 'fa-IR' });
+    await seedPrefs(notFoundContext, { lang: 'fa' });
     const notFoundPage = await notFoundContext.newPage();
     const notFoundErrors = watchPage(notFoundPage, 'notfound');
     await notFoundPage.goto(`${baseUrl}/no/such/page`, { waitUntil: 'networkidle' });
@@ -809,6 +854,7 @@ async function main() {
       locale: 'fa-IR',
       colorScheme: 'dark'
     });
+    await seedPrefs(darkDesktop, { lang: 'fa', theme: 'dark' });
     const darkPage = await darkDesktop.newPage();
     errors.push(...watchPage(darkPage, 'dark-desktop'));
     await darkPage.goto(baseUrl, { waitUntil: 'networkidle' });
@@ -836,6 +882,7 @@ async function main() {
         // Ignore: the assertion below will flag it.
       }
     });
+    await seedPrefs(insecureCtx, { lang: 'fa', theme: 'light' });
     const insecurePage = await insecureCtx.newPage();
     errors.push(...watchPage(insecurePage, 'insecure-lan'));
     await insecurePage.goto(`${baseUrl}/receive`, { waitUntil: 'networkidle' });
@@ -857,6 +904,7 @@ async function main() {
       userAgent: IPHONE_UA,
       locale: 'fa-IR'
     });
+    await seedPrefs(mobileLight, { lang: 'fa', theme: 'light' });
     const mobilePage = await mobileLight.newPage();
     errors.push(...watchPage(mobilePage, 'mobile-light'));
     await mobilePage.goto(baseUrl, { waitUntil: 'networkidle' });
@@ -874,6 +922,7 @@ async function main() {
       locale: 'fa-IR',
       colorScheme: 'dark'
     });
+    await seedPrefs(mobileDark, { lang: 'fa', theme: 'dark' });
     const mobileDarkPage = await mobileDark.newPage();
     errors.push(...watchPage(mobileDarkPage, 'mobile-dark'));
     await mobileDarkPage.goto(baseUrl, { waitUntil: 'networkidle' });
@@ -894,6 +943,7 @@ async function main() {
       locale: 'fa-IR',
       colorScheme: 'dark'
     });
+    await seedPrefs(darkHostCtx, { lang: 'fa', theme: 'dark' });
     const darkHost = await darkHostCtx.newPage();
     const darkGuestCtx = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -904,6 +954,7 @@ async function main() {
       locale: 'fa-IR',
       colorScheme: 'dark'
     });
+    await seedPrefs(darkGuestCtx, { lang: 'fa', theme: 'dark' });
     const darkGuest = await darkGuestCtx.newPage();
     errors.push(...watchPage(darkHost, 'dark-host'), ...watchPage(darkGuest, 'dark-guest'));
     await darkHost.goto(`${baseUrl}/send`, { waitUntil: 'networkidle' });

@@ -1,4 +1,4 @@
-// Server-side bilingual messages (Persian / English), ported from src/messages.js.
+// Server-side bilingual messages (English / Persian), ported from src/messages.js.
 
 import Foundation
 
@@ -94,12 +94,12 @@ public enum DropFileMessages {
         return nil
     }
 
-    /// Picks the response language from `?lang=`, `X-Lang` or `Accept-Language` (default fa).
+    /// Picks the response language from `?lang=`, `X-Lang` or `Accept-Language` (default en).
     public static func resolveLang(query: [String: String], headers: [String: String]) -> String {
         if let lang = normalizeLang(query["lang"]) { return lang }
         if let lang = normalizeLang(headers["x-lang"]) { return lang }
         if let lang = langFromAcceptLanguage(headers["accept-language"]) { return lang }
-        return "fa"
+        return "en"
     }
 
     public static func formatNumber(_ lang: String, _ value: Int) -> String {

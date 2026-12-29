@@ -99,7 +99,9 @@ func testEngineRoom() throws {
     let wrongObj = jsonObject(wrong)
     check(wrong.status == 400 && wrongObj["code"] as? String == "INVALID_CODE", "wrong code 400")
     check((wrongObj["attemptsLeft"] as? Int) == 4, "attemptsLeft 4")
-    check((wrongObj["error"] as? String)?.contains("نادرست") == true, "wrong code message fa")
+    check((wrongObj["error"] as? String)?.contains("incorrect") == true, "wrong code message en (default)")
+    let wrongFa = engine.handle(jsonRequest("POST", "/api/rooms/\(code)/pair", body: ["code": wrongValue, "name": "iPhone"], headers: ["X-Lang": "fa"]))
+    check((jsonObject(wrongFa)["error"] as? String)?.contains("نادرست") == true, "wrong code message fa")
     let wrongEn = engine.handle(jsonRequest("POST", "/api/rooms/\(code)/pair", body: ["code": wrongValue, "name": "iPhone"], headers: ["X-Lang": "en"]))
     check((jsonObject(wrongEn)["error"] as? String)?.contains("incorrect") == true, "wrong code message en")
 

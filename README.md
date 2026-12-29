@@ -5,118 +5,121 @@
 </p>
 
 <p align="center">
-  <strong>انتقال بی‌سیم فایل و متن بین آیفون، اندروید و کامپیوتر — فقط روی شبکه محلی؛ بدون اینترنت، بدون حساب کاربری، بدون نصب اپلیکیشن.</strong>
+  <strong>Wireless file &amp; text transfer between iPhone, Android and computers — local network only; no internet, no account, no app install.</strong>
 </p>
 
 <p align="center">
-  <strong>فارسی</strong> · <a href="README.en.md">English</a>
+  <strong>English</strong> · <a href="README.fa.md">فارسی</a>
 </p>
 
 <p align="center">
-  <a href="#شروع-سریع">شروع سریع</a> ·
-  <a href="#نحوه-استفاده">نحوه استفاده</a> ·
-  <a href="#امنیت-و-حریم-خصوصی">امنیت</a> ·
-  <a href="#پیکربندی">پیکربندی</a> ·
-  <a href="#آزمایش-و-توسعه">آزمایش و توسعه</a> ·
-  <a href="#تحلیل-پروژه-مرجع">پروژه مرجع</a> ·
-  <a href="#عیب‌یابی">عیب‌یابی</a>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-to-use">How to use</a> ·
+  <a href="#security-and-privacy">Security</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#testing-and-development">Testing &amp; development</a> ·
+  <a href="#design-notes">Design notes</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
 ---
 
-## معرفی
+## Introduction
 
-**dropFile** یک برنامه وب سبک و محلی است: آن را روی یک کامپیوتر (ویندوز، مک یا لینوکس) اجرا می‌کنی، یک دستگاه **اتاق مشترک** می‌سازد و یک **QR** و **کد امنیتی ۶ رقمی** نشان می‌دهد؛ دستگاه دوم با دوربین گوشی QR را اسکن می‌کند (یا لینک را باز می‌کند) و کد امنیتی را وارد می‌کند. از آن لحظه به بعد **هر دو دستگاه می‌توانند بفرستند و دریافت کنند**: متن، عکس، ویدیو، صدا، PDF و هر فایل دیگری در چند ثانیه بین‌شان جابه‌جا می‌شود و هر دو همان فهرست مشترک اتاق را می‌بینند.
+**dropFile** is a small local web app. Run it on one computer (Windows, macOS or Linux) and one device **creates a shared room**, showing a **QR code** and a **6-digit security code**. The other device scans the QR with its phone camera (or opens the link), enters the security code, and from that moment **both devices can send and receive**: text, photos, videos, audio, PDFs and any other file are exchanged in seconds and both see the same shared room list.
 
-- **بدون ابر و بدون اینترنت:** داده‌ها فقط بین دستگاه‌ها در همان شبکه محلی (وای‌فای، هات‌اسپات گوشی، یا کابل) جابه‌جا می‌شوند.
-- **بدون نصب روی گوشی:** آیفون، اندروید و کامپیوتر فقط با مرورگر کار می‌کنند؛ می‌توانی برنامه را به‌صورت PWA هم روی صفحه اصلی نصب کنی.
-- **دو زبانه — فارسی و انگلیسی:** رابط کاربری کامل فارسی (راست‌به‌چپ) و انگلیسی (چپ‌به‌راست) با دکمه تغییر زبان در نوار بالا؛ زبان اولیه از مرورگر تشخیص داده می‌شود، در `localStorage` ذخیره می‌شود و با تغییر آن همه صفحه‌ها، پیام‌های خطا و حتی اتاق فعال بدون از دست رفتن نشست به زبان دیگر درمی‌آیند.
-- **واکنش‌گرا (موبایل‌اول) و بدون زوم روی گوشی:** چیدمان برای گوشی، تبلت و دسکتاپ بهینه شده و زوم صفحه (pinch و double-tap zoom) روی گوشی غیرفعال است تا چیدمان واکنش‌گرا به‌هم نریزد. حالت روشن و تاریک هم پشتیبانی می‌شود.
-- **اتاق دوطرفه و امن:** اتاق با کد ۸ کاراکتری غیرقابل‌حدس ساخته می‌شود و پیوستن دستگاه دوم فقط با کد امنیتی ۶ رقمیِ روی صفحه سازنده اتاق تأیید می‌شود. تا وقتی دستگاه دوم وارد نشده، امکان ارسال یا دریافت وجود ندارد.
+- **No cloud, no internet:** data only travels between the devices on the same local network (Wi-Fi, phone hotspot or cable).
+- **Nothing to install on the phone:** iPhone, Android and computers only need a browser; the app can also be installed as a PWA.
+- **Bilingual — English & Persian:** the full UI is available in English (left-to-right, the default) and Persian (right-to-left). The small language button in the top bar switches between them; the choice is stored in `localStorage` (`dropfile:lang`) and switching re-renders every page, error message and even an active room without losing the session.
+- **Responsive (mobile-first) with zoom disabled on phones:** the layout is tuned for phones, tablets and desktops, and page zoom (pinch and double-tap) is disabled on phones so the responsive layout cannot break. The **dark theme is the default**; a light theme is available from the theme button (`dropfile:theme`).
+- **Two-way, secure room:** the room uses an unguessable 8-character code and the second device can only join with the 6-digit security code shown on the room creator's screen. Until the second device joins, nothing can be sent or received.
 
 <p align="center">
-  <img src="docs/screenshots/home-light.webp" width="49%" alt="صفحه اصلی dropFile — حالت روشن" />
-  <img src="docs/screenshots/host-waiting.webp" width="49%" alt="صفحه انتظار سازنده اتاق با QR و کد امنیتی" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/room-desktop.webp" width="49%" alt="اتاق مشترک در دسکتاپ: ارسال و دریافت متن و فایل" />
-  <img src="docs/screenshots/pair-mobile.webp" width="24%" alt="وارد کردن کد امنیتی در موبایل" />
-  <img src="docs/screenshots/room-mobile.webp" width="24%" alt="اتاق مشترک در موبایل" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/home-dark.webp" width="49%" alt="صفحه اصلی dropFile — حالت تاریک" />
-  <img src="docs/screenshots/receive-mobile.webp" width="24%" alt="صفحه پیوستن به اتاق در موبایل" />
-  <img src="docs/screenshots/room-mobile-dark.webp" width="24%" alt="اتاق مشترک در موبایل — حالت تاریک" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/home-en.webp" width="49%" alt="صفحه اصلی dropFile — نسخه انگلیسی (چپ‌به‌راست)" />
-  <img src="docs/screenshots/room-desktop-en.webp" width="49%" alt="اتاق مشترک — نسخه انگلیسی (چپ‌به‌راست)" />
-</p>
-<p align="center">
-  <img src="docs/screenshots/room-mobile-en.webp" width="24%" alt="اتاق مشترک در موبایل — نسخه انگلیسی" />
+  <img src="docs/screenshots/home-en.webp" width="49%" alt="dropFile home page — English, default dark theme" />
+  <img src="docs/screenshots/room-desktop-en.webp" width="49%" alt="Shared room in English — desktop (items first, then file upload, then text)" />
 </p>
 
 ---
 
-## امکانات
+## Features
 
-- **اتاق مشترک دوطرفه:** یک دستگاه اتاق را می‌سازد (میزبان) و دستگاه دوم با QR/لینک و کد امنیتی به آن می‌پیوندد؛ بعد از آن هر دو دستگاه می‌توانند متن و فایل بفرستند، فهرست کامل اتاق را ببینند، کپی کنند، پیش‌نمایش بگیرند و دانلود کنند. نقش «فرستنده» و «گیرنده» وجود ندارد.
-- **جفت‌سازی دو مرحله‌ای:** اتاق ۸ کاراکتری + کد امنیتی ۶ رقمی؛ قفل خودکار پس از ۵ تلاش نادرست (۲ دقیقه) و امکان ساخت کد جدید توسط سازنده اتاق.
-- **ورودی‌های مستقل:** صفحه خانه با دو کارت «ساخت اتاق مشترک» (`/send`) و «پیوستن به اتاق» (`/receive`).
-- **QR روی صفحه سازنده اتاق:** لینک کامل شبکه محلی (`http://<LAN-IP>:<port>/r/<code>`) به‌همراه کد اتاق، دکمه کپی لینک و لیست لینک‌های جایگزین (آداپتورهای مختلف شبکه). QR، کد امنیتی و کد اتاق فقط تا قبل از پیوستن دستگاه دوم نمایش داده می‌شوند.
-- **چهار روش برای پیوستن دستگاه دوم:**
-  1. اسکن QR با **دوربین اصلی گوشی** (سریع‌ترین راه؛ لینک `/r/<code>` مستقیم باز می‌شود).
-  2. **عکس گرفتن از QR** داخل صفحه `/receive` و خواندن آن با `jsQR` — روی HTTP معمولی هم کار می‌کند.
-  3. **اسکن زنده با دوربین مرورگر** روی HTTPS یا `localhost` (با راهنمای کادر اسکن).
-  4. وارد کردن دستی کد اتاق (با پشتیبانی از ارقام فارسی/عربی و قالب `XXXX-XXXX`).
-- **ارسال متن:** هر متنی تا ۵۰٬۰۰۰ نویسه (چندخطی، ایموجی، لینک) با شمارنده نویسه؛ نمایش آنی برای دستگاه دیگر، کپی با یک لمس، و نمایش تاریخ/ساعت. کنار هر آیتم مشخص است که «ارسال تو» بوده یا «از طرف <نام دستگاه دیگر>».
-- **ارسال فایل:** هر نوع فایلی (عکس، ویدیو، صدا، PDF، آفیس، آرشیو، APK/EXE و…) با کشیدن‌ورها کردن، انتخاب چندتایی یا Paste در دسکتاپ.
-  - صف ارسال با **نوار پیشرفت، لغو و تلاش دوباره**؛ فایل‌ها تک‌به‌تک و پایدار ارسال می‌شوند.
-  - نام اصلی فایل (شامل حروف فارسی و UTF-8) حفظ می‌شود.
-  - پیش‌نمایش تصویر، ویدیو، صدا، PDF و فایل متنی؛ دانلود مستقیم با نام اصلی؛ برچسب «دانلود شد» (برای فایل‌های دستگاه دیگر) یا «ذخیره شد» (برای فایل‌های خودت).
-  - فیلتر «همه / متن‌ها / فایل‌ها» و آمار حجم و تعداد.
-- **همگام‌سازی لحظه‌ای:** Socket.IO با احراز هویت توکنی، نمایش وضعیت آنلاین/آفلاین دو طرف، اعلان ورود دستگاه دوم، پیام صوتی کوتاه و لرزش (در دستگاه‌های پشتیبانی‌کننده).
-- **بازیابی نشست:** دستگاه دوم با `localStorage` (کلید `dropfile:guest:<code>:token`) و سازنده اتاق با `sessionStorage` (کلید `dropfile:host-session`)؛ رفرش صفحه یا قطع موقت اتصال، اتاق را از دست نمی‌دهد.
-- **پایان امن:** هر کدام از دو دستگاه می‌تواند اتاق را ببندد؛ با بستن اتاق، فایل‌های ذخیره‌شده روی میزبان حذف می‌شوند و هر دو طرف مطلع می‌شوند. اتاق‌های بی‌استفاده پس از ۳۰ دقیقه به‌صورت خودکار منقضی و پاک می‌شوند.
-- **اپ میزبان iOS (اختیاری):** با اپ بومی `ios/DropFileHost` می‌توانی **خود آیفون را میزبان کنی** و دستگاه‌های دیگر (اندروید، ویندوز، مک یا آیفون دیگر) فقط با مرورگر از طریق وای‌فای مشترک یا هات‌اسپات شخصی آیفون به اتاق وصل شوند. جزئیات در [ios/README.md](ios/README.md).
-- **PWA:** مانیفست، آیکون‌ها و سرویس‌ورکر برای باز شدن سریع رابط کاربری (تبادل داده هرگز از کش انجام نمی‌شود).
-- **دسترس‌پذیری و تجربه کاربری:** پشتیبانی از `prefers-reduced-motion`، حالت روشن/تاریک، فوکوس واضح، برچسب‌های ARIA، `dir="rtl"`, فونت وزیرمتن به‌صورت محلی (بدون CDN).
+- **Shared two-way room:** one device creates the room (host) and the second device joins with the QR/link and the security code; after that both can send text and files, see the complete room list, copy, preview and download. There is no "sender" or "receiver" role.
+- **Two-step pairing:** 8-character room code + 6-digit security code; automatic 2-minute lock after 5 wrong attempts; the room creator can generate a new code.
+- **Separate entry points:** the home page has two cards, "Create a shared room" (`/send`) and "Join a room" (`/receive`).
+- **QR on the room creator's screen:** full local-network URL (`http://<LAN-IP>:<port>/r/<code>`), the room code, a copy-link button and alternative network links. The QR, security code and room code are only shown until the second device joins.
+- **Four ways for the second device to join:**
+  1. Scan the QR with the phone's **main camera** (fastest; opens `/r/<code>` directly).
+  2. **Take a photo of the QR** on `/receive` and decode it with `jsQR` — works on plain HTTP too.
+  3. **Live camera scanning** in the browser on HTTPS or `localhost` (with a scanning frame).
+  4. Type the room code manually (supports Persian/Arabic digits and the `XXXX-XXXX` format).
+- **Text:** up to 50,000 characters (multi-line, emoji, links) with a character counter; instant delivery to the other device, one-tap copy, and a timestamp. Every item is labelled "Sent by you" or "From <other device>".
+- **Files:** any file type (photos, videos, audio, PDFs, Office documents, archives, APK/EXE…) via drag &amp; drop, multi-select or paste on desktop.
+  - Upload queue with **progress bar, cancel and retry**; files are uploaded one at a time and reliably.
+  - Original file names (including Persian and UTF-8) are preserved.
+  - Preview for images, video, audio, PDF and text; direct download with the original name; a "Downloaded" chip for the other device's files or "Saved" for your own.
+  - "All / Text / Files" filter plus item count and total file size.
+- **Real-time sync:** Socket.IO with token auth, online/offline presence of both sides, a toast when the second device joins, a short chime and vibration (where supported).
+- **Session resume:** the joiner uses `localStorage` (`dropfile:guest:<code>:token`) and the room creator uses `sessionStorage` (`dropfile:host-session`); refreshing the page or a brief disconnect never loses the room.
+- **Safe ending:** either device can close the room; the server deletes the room's files and both sides are notified. Unused rooms expire automatically after 30 minutes.
+- **Optional iOS host app:** the native `ios/DropFileHost` app lets **the iPhone itself be the host** while other devices (Android, Windows, Mac or another iPhone) join from their browser over shared Wi-Fi or the iPhone's Personal Hotspot. See [ios/README.md](ios/README.md).
+- **PWA:** manifest, icons and a service worker for a fast UI shell (data transfer is never cached).
+- **Accessibility & UX:** `prefers-reduced-motion` support, dark theme by default with an optional light theme, clear focus rings, ARIA labels, `dir="rtl"`/`dir="ltr"`, locally bundled Vazirmatn font (no CDN).
+
+### Shared room layout
+
+In both the **mobile** and **desktop** views the shared room is ordered as:
+
+1. **Room items** — the list of received/sent files and texts (with filter tabs).
+2. **Send files** — drop zone / file picker and upload queue.
+3. **Send text** — text area and send button.
+
+On phones the three sections stack in that order; on desktop the room items span the full width on top and the "Send files" and "Send text" cards sit side by side underneath, with "Send files" first in reading order.
+
+### No zoom on phones
+
+Zooming breaks the responsive layout on phones, so it is disabled everywhere:
+
+- the viewport meta is `width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover`;
+- `touch-action: pan-x pan-y` on `<html>`/`<body>` blocks pinch-zoom and double-tap zoom in modern browsers (including iOS Safari 13+);
+- `theme-init.js` and `core.js` also cancel iOS `gesturestart`/`gesturechange`/`gestureend`, multi-touch `touchmove`, `Ctrl+wheel` zoom and `dblclick`.
+
+Normal single-finger scrolling, text selection and input focus keep working.
 
 ---
 
-## شروع سریع
+## Quick start
 
-### پیش‌نیازها
+### Requirements
 
-- **Node.js 20 یا جدیدتر** (روی کامپیوتری که سرور را اجرا می‌کند)
-- یک مرورگر مدرن روی هر دستگاه: Safari (iOS/iPadOS)، Chrome (اندروید/دسکتاپ)، Edge، Firefox
-- هر دو دستگاه روی **یک شبکه مشترک**: یک وای‌فای، یا هات‌اسپات همان گوشی
+- **Node.js 20 or newer** (on the computer that runs the server)
+- A modern browser on each device: Safari (iOS/iPadOS), Chrome (Android/desktop), Edge, Firefox
+- Both devices on **the same network**: one Wi-Fi, or the phone's hotspot
 
-### روش ۱ — اجرای آماده (پیشنهادی)
+### Option 1 — Ready-made launchers (recommended)
 
-| سیستم | فایل |
+| System | File |
 | --- | --- |
-| ویندوز | روی `Run dropFile - Windows.bat` دوبار کلیک کن |
-| مک | روی `Run dropFile - macOS.command` دوبار کلیک کن |
-| لینوکس | `./run-dropfile-linux.sh` را اجرا کن (اگر لازم بود: `chmod +x run-dropfile-linux.sh`) |
+| Windows | Double-click `Run dropFile - Windows.bat` |
+| macOS | Double-click `Run dropFile - macOS.command` |
+| Linux | Run `./run-dropfile-linux.sh` (if needed: `chmod +x run-dropfile-linux.sh`) |
 
-بار اول، وابستگی‌ها نصب می‌شوند، سرور بالا می‌آید و مرورگر به‌صورت خودکار روی `http://localhost:3000` باز می‌شود. پنجره را تا پایان کار باز نگه دار.
+On the first run, dependencies are installed, the server starts and the browser opens automatically at `http://localhost:3000`. Keep the window open until you are done.
 
-> **اگر Node.js در `PATH` نباشد:** لانچرها اول `PATH` را بررسی می‌کنند و اگر `node` پیدا نشد، مسیرهای رایج نصب را هم می‌گردند (در ویندوز: `%ProgramFiles%\nodejs`، `%ProgramW6432%\nodejs`، `%ProgramFiles(x86)%\nodejs`، `%LOCALAPPDATA%\Programs\nodejs`، `%NVM_SYMLINK%`، `%VOLTA_HOME%\bin`، `%LOCALAPPDATA%\Volta\bin`، `%APPDATA%\npm`، مسیرهای Scoop و `C:\nodejs`؛ در مک و لینوکس: `/usr/local/bin`، `/opt/homebrew/bin`، `/opt/local/bin`، Volta، asdf، mise، nvm و Homebrew). اگر باز هم پیدا نشد یا نسخه اصلی آن کمتر از ۲۰ بود، پیام راهنمای روشن چاپ می‌شود و از نصب Node.js 20 یا جدیدتر از `https://nodejs.org/` می‌گوید.
+> **If Node.js is not on `PATH`:** the launchers check `PATH` first and then search common install locations (on Windows: `%ProgramFiles%\nodejs`, `%ProgramW6432%\nodejs`, `%ProgramFiles(x86)%\nodejs`, `%LOCALAPPDATA%\Programs\nodejs`, `%NVM_SYMLINK%`, `%VOLTA_HOME%\bin`, `%LOCALAPPDATA%\Volta\bin`, `%APPDATA%\npm`, Scoop paths and `C:\nodejs`; on macOS/Linux: `/usr/local/bin`, `/opt/homebrew/bin`, `/opt/local/bin`, Volta, asdf, mise, nvm and Homebrew). If Node.js is still not found or its major version is below 20, a clear message tells you to install Node.js 20 or newer from `https://nodejs.org/`.
 
-### روش ۲ — خط فرمان
+### Option 2 — Command line
 
 ```bash
 npm install
 npm start          # http://localhost:3000
-# یا برای باز شدن خودکار مرورگر:
+# or to open the browser automatically:
 node server.js --open
 ```
 
-اگر پورت ۳۰۰۰ اشغال است:
+If port 3000 is taken:
 
 ```powershell
-# PowerShell (ویندوز)
+# PowerShell (Windows)
 $env:PORT = "3100"; npm start
 ```
 
@@ -125,271 +128,261 @@ $env:PORT = "3100"; npm start
 PORT=3100 npm start
 ```
 
-وقتی سرور اجرا شد، آدرس‌های شبکه محلی را چاپ می‌کند؛ آدرس پیشنهادی کنار `← پیشنهادی` مشخص می‌شود (آداپتورهای مجازی مثل WSL، VMware، Docker و VPN در انتهای لیست می‌آیند).
+When the server starts it prints the local network addresses, marking the recommended one with `← recommended` (virtual adapters such as WSL, VMware, Docker and VPN appear at the end of the list). Terminal messages follow `DROPFILE_LANG` / `LANG` (Persian by default, English when set to `en`).
 
-> **نکته:** برای استفاده از دستگاه دوم، لازم نیست آدرس را دستی وارد کنی؛ صفحه سازنده اتاق خودش بهترین آدرس شبکه محلی را داخل QR می‌گذارد. حتی اگر سازنده اتاق را روی `localhost` باز کرده باشد، QR همچنان آدرس LAN را نشان می‌دهد تا گوشی بتواند بازش کند.
+> **Note:** the second device does not need a hand-typed address; the room creator's page puts the best LAN address into the QR code. Even if the room creator opened `localhost`, the QR still contains the LAN address so the phone can open it.
 
-### روش ۳ — میزبانی با خود آیفون (اپ iOS)
+### Option 3 — Host on the iPhone itself (iOS app)
 
-اگر نمی‌خواهی برای میزبانی از ویندوز/مک/لینوکس استفاده کنی، اپ بومی **dropFile Host** در پوشه [`ios/`](ios/README.md) همان سرور و همان رابط وب dropFile را درون آیفون (iOS 16+) اجرا می‌کند:
+If you do not want to use Windows, macOS or Linux as the host, the native **dropFile Host** app in [`ios/`](ios/README.md) runs the same dropFile server and web UI inside an iPhone (iOS 16+):
 
-- آیفون اتاق می‌سازد و QR + کد امنیتی نشان می‌دهد؛ دستگاه‌های دیگر فقط با مرورگر روی همان وای‌فای یا **هات‌اسپات شخصی آیفون** (`172.20.10.1:3000`) وصل می‌شوند.
-- ساخت اپ با Xcode 15+ روی مک انجام می‌شود؛ برای کسانی که مک ندارند گردش‌کار آماده ساخت `.ipa` بدون امضا در `ios/ci/ios-unsigned-build.yml` (GitHub Actions macOS) و نصب با Sideloadly/AltStore قرار دارد.
-- محدودیت iOS: سرور فقط تا وقتی اپ در پیش‌زمینه است کار می‌کند (اپ تا باز است صفحه را روشن نگه می‌دارد) و مثل نسخه Node روی HTTP محلی و بدون رمزنگاری سرتاسری است.
-- جزئیات کامل، معماری، استفاده از سورس LocalSend، تست‌ها و عیب‌یابی در [ios/README.md](ios/README.md) آمده است.
-
----
-
-## نحوه استفاده
-
-### ۱) دستگاه سازنده اتاق
-
-1. صفحه اصلی → کارت **«ساخت اتاق مشترک»** یا رفتن به `/send`.
-2. نام دستگاه را وارد کن (مثلاً «لپ‌تاپ علی») و **«ساخت اتاق و نمایش QR»** را بزن.
-3. صفحه انتظار باز می‌شود و فقط تا قبل از پیوستن دستگاه دوم این‌ها را نشان می‌دهد:
-   - **QR** را به دستگاه دوم نشان بده.
-   - **کد امنیتی ۶ رقمی** را روی صفحه بخوان (مثلاً `۷۹۷۳۸۷`).
-   - در صورت نیاز «کد جدید» را بزن؛ کد قبلی بلافاصله باطل می‌شود.
-   - «لینک‌های دیگر شبکه» را باز کن تا آدرس آداپتورهای دیگر را ببینی یا کپی کنی.
-4. تا وقتی دستگاه دوم وارد نشده، امکان ارسال متن یا فایل وجود ندارد. به محض اینکه دستگاه دوم کد را درست وارد کند، صفحه به **اتاق مشترک** تغییر می‌کند، اعلان «دستگاه دوم وارد اتاق شد» نمایش داده می‌شود و QR و کد امنیتی از صفحه حذف می‌شوند.
-
-### ۲) دستگاه دوم (پیوستن به اتاق)
-
-1. **سریع‌ترین راه:** دوربین اصلی گوشی را روی QR بگیر و لینک بازشده را لمس کن. مستقیم وارد `/r/<code>` می‌شوی.
-2. یا در گوشی `http://<آدرس-سرور>:3000` را باز کن و کارت **«پیوستن به اتاق»** را بزن (یا `/receive`):
-   - روی HTTPS/`localhost` دکمه **«باز کردن دوربین و اسکن QR»** فعال است؛
-   - روی HTTP معمولی می‌توانی **«عکس گرفتن از QR با دوربین»** را بزنی یا کد اتاق را دستی وارد کنی.
-3. در صفحه `/r/<code>` نام دستگاه تشخیص داده می‌شود (قابل ویرایش است)، **کد امنیتی ۶ رقمی** را وارد کن و **«تأیید و اتصال»** را بزن.
-4. اگر کد اشتباه باشد، پیام «کد امنیتی نادرست است؛ N تلاش دیگر باقی مانده» نمایش داده می‌شود. بعد از ۵ تلاش نادرست، ورود کد ۲ دقیقه قفل می‌شود (سازنده اتاق می‌تواند با «کد جدید» قفل را باز کند).
-5. صفحه دیگری که همان لینک را باز کند پیام «این اتاق به دو دستگاه متصل شده است» را می‌بیند؛ هر اتاق دقیقاً برای دو دستگاه است.
-
-### ۳) اتاق مشترک (هر دو دستگاه)
-
-بعد از پیوستن، هر دو دستگاه ظاهر و امکانات یکسانی می‌بینند:
-
-- **متن:** متن را بنویس و **«ارسال متن»** را بزن؛ بلافاصله روی دستگاه دیگر ظاهر می‌شود.
-- **فایل:** فایل‌ها را بکش و رها کن / انتخاب کن / Paste کن. صف ارسال با نوار پیشرفت، امکان لغو و تلاش دوباره نمایش داده می‌شود.
-- **فهرست مشترک:** همه آیتم‌های اتاق (متن‌ها و فایل‌ها) برای هر دو دستگاه یکسان است و جدیدترین آیتم بالای فهرست است. کنار هر آیتم برچسب «ارسال تو» یا «از طرف <نام دستگاه دیگر>» دیده می‌شود.
-- **کپی متن:** دکمه **«کپی متن»** روی هر متن.
-- **پیش‌نمایش و دانلود فایل:** دکمه **«پیش‌نمایش»** برای انواع پشتیبانی‌شده (تصویر، ویدیو، صدا، PDF و متن) و **«دانلود»** برای همه فایل‌ها با نام اصلی. فایل‌های HTML، SVG و اسکریپت‌ها هرگز inline نمایش داده نمی‌شوند و فقط قابل دانلود هستند.
-- **فیلتر و آمار:** فیلتر «همه / متن‌ها / فایل‌ها» و شمارنده تعداد و حجم.
-- **ترتیب بخش‌ها:** در نمای گوشی و دسکتاپ ابتدا **موارد اتاق** (فهرست فایل‌ها و متن‌های دریافت‌شده و ارسالی)، سپس **ارسال فایل** و در پایان **ارسال متن** قرار دارد؛ در دسکتاپ کارت‌های ارسال فایل و ارسال متن کنار هم و زیر فهرست موارد می‌آیند (ارسال فایل اول).
-- **زبان:** با دکمه کوچک **EN / فا** در نوار بالا می‌توانی در هر لحظه بین فارسی و انگلیسی جابه‌جا شوی. اگر در اتاق مشترک زبان را عوض کنی، اتاق و آیتم‌ها حفظ می‌شوند و صفحه فقط با زبان جدید دوباره نمایش داده می‌شود.
-- **بدون زوم روی گوشی:** صفحه روی موبایل قابل بزرگ‌نمایی با دو انگشت یا دوبار لمس نیست تا چیدمان واکنش‌گرا سالم بماند؛ پیمایش عادی صفحه کار می‌کند.
-- **رفرش:** اگر صفحه را رفرش کنی، با توکن ذخیره‌شده در مرورگر همان اتاق ادامه پیدا می‌کند.
-- **پایان:** هر کدام از دو دستگاه با دکمه **«پایان اتاق»** و تأیید، اتاق را می‌بندد. فایل‌های ذخیره‌شده روی میزبان حذف می‌شوند و دستگاه دیگر پیام «اتاق از طرف دستگاه دیگر بسته شد» را می‌بیند.
-
-### ۴) نکته مهم: دوربین و HTTPS روی شبکه محلی
-
-مرورگرها دسترسی زنده به دوربین (`getUserMedia`) را فقط در **secure context** (یعنی `https://` یا `http://localhost`) می‌دهند؛ به همین دلیل روی آدرس `http://192.168.x.x:3000` دکمه اسکن زنده نمایش داده نمی‌شود. برای همین سه مسیر دیگر در نظر گرفته شده است:
-
-- **دوربین اصلی گوشی** (اسکن سیستم‌عامل): هیچ محدودیتی ندارد و بهترین گزینه است.
-- **عکس گرفتن از QR** با `<input type="file" capture="environment">`: مرورگر دوربین را باز می‌کند، عکس گرفته می‌شود و `jsQR` آن را روی همان دستگاه رمزگشایی می‌کند. این روش روی HTTP هم کار می‌کند.
-- **اسکن زنده** برای وقتی که برنامه پشت HTTPS (مثلاً با یک پروکسی معکوس) یا روی `localhost` باز شده باشد.
-
-> در iOS، لینک‌های `http://192.168.x.x` با دوربین اصلی معمولاً بدون مشکل باز می‌شوند. اگر مرورگرت اجازه نداد، لینک را کپی کن و در Safari/Chrome باز کن، یا از دکمه «عکس گرفتن از QR» استفاده کن.
-
-### نصب به‌صورت PWA (اختیاری)
-
-- **اندروید (Chrome):** منوی مرورگر → «Add to Home screen» / «Install app». دکمه «نصب برنامه» در نوار بالا هم در صورت پشتیبانی مرورگر ظاهر می‌شود.
-- **آیفون (Safari):** دکمه اشتراک‌گذاری → «Add to Home Screen».
-
-سرویس‌ورکر فقط پوسته برنامه (HTML/CSS/JS/فونت/آیکون) را کش می‌کند تا باز شدن برنامه سریع باشد؛ تمام درخواست‌های `/api/`، فایل‌ها و Socket.IO همیشه مستقیم به سرور محلی می‌روند.
+- The iPhone creates the room and shows the QR code and security code; other devices simply open the link in a browser on the same Wi-Fi or on the iPhone's **Personal Hotspot** (`172.20.10.1:3000`).
+- The app is built with Xcode 15+ on a Mac; without a Mac, a ready workflow in `ios/ci/ios-unsigned-build.yml` (GitHub Actions macOS runner) builds an unsigned `.ipa` for Sideloadly/AltStore.
+- iOS limitation: the server only runs while the app is in the foreground (the app keeps the screen awake while open), and like the Node version it uses plain local HTTP without end-to-end encryption.
+- Full details, architecture, LocalSend source usage, tests and troubleshooting are in [ios/README.md](ios/README.md).
 
 ---
 
-## امنیت و حریم خصوصی
+## How to use
 
-| موضوع | پیاده‌سازی |
+### 1) Room creator
+
+1. Home page → **"Create a shared room"** card or `/send`.
+2. Enter a device name (e.g. "Ali's laptop") and press **"Create room & show QR"**.
+3. The waiting page opens and shows (only until the second device joins):
+   - the **QR code** to show to the other device;
+   - the **6-digit security code** (e.g. `797387`);
+   - a "New code" button that immediately invalidates the previous code;
+   - "Other network links" with alternative adapter addresses.
+4. Until the second device joins, sending text or files is disabled. As soon as it enters the correct code, the page switches to the **shared room**, a toast announces "The second device joined the room", and the QR and security code disappear.
+
+### 2) Second device (joining)
+
+1. **Fastest:** point the phone's main camera at the QR and tap the link (it opens `/r/<code>` directly).
+2. Or open `http://<server-address>:3000` on the phone and tap **"Join a room"** (or `/receive`):
+   - on HTTPS/`localhost` the **"Open camera and scan QR"** button is available;
+   - on plain HTTP you can **"Take a photo of the QR"** or type the room code manually.
+3. On `/r/<code>` the device name is detected (editable), enter the **6-digit security code** and press **"Confirm & enter room"**.
+4. A wrong code shows "The security code is incorrect. N attempts remaining." After 5 wrong attempts, code entry locks for 2 minutes (the room creator can reset it with "New code").
+5. Any other browser opening the same link sees "This room already has two devices" — every room is for exactly two devices.
+
+### 3) Shared room (both devices)
+
+After pairing, both devices see the same view and abilities:
+
+- **Room items first:** the shared list of everything (texts and files) is at the top; newest first, identical on both sides, with "Sent by you" / "From <other device>" chips.
+- **Send files next:** drag &amp; drop, pick files, or paste on desktop; the upload queue shows progress, cancel and retry.
+- **Send text last:** write a message and press **"Send text"**; it appears on the other device instantly.
+- **Text:** **"Copy text"** button on each text item.
+- **Files:** **"Preview"** for supported kinds (image, video, audio, PDF, text) and **"Download"** for every file with its original name. HTML, SVG and scripts are never shown inline; they can only be downloaded.
+- **Filter & stats:** "All / Text / Files" tabs, item count and total file size.
+- **Language:** the small **EN / فا** button in the top bar switches between English (default) and Persian at any time; an active room resumes in the new language with all its items.
+- **Refresh:** reloading resumes the same room from the token stored in the browser.
+- **Ending:** either device can press **"End room"** and confirm; files stored on the host are deleted and the other device is told "The other device closed this room".
+
+### 4) Camera and HTTPS on a local network
+
+Browsers only allow live camera access (`getUserMedia`) in a **secure context** (`https://` or `http://localhost`), so the live-scan button is hidden on `http://192.168.x.x:3000`. Three alternatives are provided:
+
+- **Main phone camera** (OS scanner): no restrictions, the best option.
+- **Photo of the QR** via `<input type="file" capture="environment">`: works on plain HTTP.
+- **Live scan** when the app is opened over HTTPS (e.g. behind a reverse proxy) or on `localhost`.
+
+### Install as a PWA (optional)
+
+- **Android (Chrome):** browser menu → "Add to Home screen" / "Install app". The "Install app" button in the top bar appears when supported.
+- **iPhone (Safari):** Share → "Add to Home Screen".
+
+The service worker only caches the app shell (HTML/CSS/JS/fonts/icons); all `/api/`, file and Socket.IO requests always go straight to the local server.
+
+---
+
+## Security and privacy
+
+| Topic | Implementation |
 | --- | --- |
-| کد اتاق | ۸ کاراکتر از الفبای بدون کاراکتر مبهم (`23456789ABCDEFGHJKLMNPQRSTUVWXYZ`، ۳۲ حالت) → حدود ۱٫۱ × ۱۰¹² حالت؛ در URL به‌صورت `/r/<code>`. |
-| کد امنیتی | ۶ رقم تصادفی رمزنگاری‌شده (`crypto.randomInt`) که فقط در صفحه سازنده اتاق نمایش داده می‌شود. دستگاه دوم باید آن را وارد کند. |
-| محدودیت تلاش | ۵ تلاش نادرست → قفل ۲ دقیقه‌ای (`429 PAIR_LOCKED` با زمان باقی‌مانده)؛ پنجره تلاش‌ها ۵ دقیقه است. سازنده اتاق با «کد جدید» قفل و تلاش‌ها را ریست می‌کند. |
-| توکن‌ها | هر کدام از دو دستگاه توکن تصادفی ۱۹۲ بیتی (`base64url`) دارد: `hostToken` هنگام ساخت اتاق و `guestToken` هنگام پیوستن. سرور فقط **هش SHA-256** توکن‌ها را نگه می‌دارد و مقایسه به‌صورت زمان‌ثابت انجام می‌شود. نقش هر درخواست فقط از روی توکن تعیین می‌شود (`host` یا `guest`). |
-| احراز هویت | همه مسیرهای اتاق، آیتم و فایل با `Authorization: Bearer <token>` یا `?token=` (برای `<img>`، `<video>` و `<a download>`) کار می‌کنند. توکن درخواست‌های API هرگز در وضعیت یا رویدادهای دستگاه دیگر قرار نمی‌گیرد و آدرس‌های فایل با توکن خودِ درخواست‌کننده ساخته می‌شوند. |
-| دسترسی سازنده اتاق | فقط `host` می‌تواند `POST /api/rooms/:code/regenerate-code` را صدا بزند (دستگاه دوم → `403 FORBIDDEN`). |
-| دوطرفه بودن | بعد از پیوستن، هر دو نقش می‌توانند متن بفرستند، فایل آپلود کنند، اتاق را ببندند و فایل‌ها را دانلود یا پیش‌نمایش کنند. |
-| شروع اشتراک‌گذاری | تا وقتی دستگاه دوم وارد نشده، `POST /text` و `POST /files` با `409 NOT_PAIRED` رد می‌شوند و رابط کاربری هم امکان ارسال نشان نمی‌دهد. |
-| تک‌دستگاه دوم | هر اتاق فقط یک دستگاه دوم می‌پذیرد؛ درخواست پیوستن دوم `409 ALREADY_PAIRED` می‌گیرد. |
-| فایل‌ها | با نام تصادفی UUID در `uploads/<roomCode>/` ذخیره می‌شوند؛ نام اصلی فقط در حافظه نگه داشته می‌شود. مسیر مستقیم عمومی برای دانلود وجود ندارد. |
-| پیش‌نمایش امن | پیش‌نمایش inline فقط برای تصاویر raster (jpg/png/gif/webp/avif/bmp)، ویدیو، صدا، PDF و فایل‌های متنی ≤۵۱۲ کیلوبایت. **HTML، SVG و اسکریپت‌ها هرگز inline نمایش داده نمی‌شوند** و فقط به‌صورت پیوست دانلود می‌شوند. نوع فایل از پسوند تعیین می‌شود، نه از MIME ارسالی کلاینت. |
-| هدرهای امنیتی | `Content-Security-Policy` سخت‌گیرانه (`script-src 'self'`، `object-src 'none'`، …)، `X-Content-Type-Options: nosniff`، `X-Frame-Options: SAMEORIGIN`، `Referrer-Policy: no-referrer`، `Permissions-Policy: camera=(self)` و `Cache-Control: private, no-store` برای محتوای اتاق. |
-| محافظت در برابر XSS | تمام متن‌ها و نام فایل‌ها فقط با `textContent` / ساخت DOM امن نمایش داده می‌شوند؛ هیچ `innerHTML` با داده کاربر وجود ندارد. |
-| پاک‌سازی ورودی | نام‌ها و نام فایل‌ها پاک‌سازی می‌شوند (حذف مسیر، کاراکترهای کنترلی و محدودیت طول)؛ فایل‌ها با حجم و تعداد محدود و در صورت خطا کاملاً حذف می‌شوند. |
-| پایان عمر داده | بستن اتاق (توسط هر یک از دو دستگاه)، انقضای اتاق (۳۰ دقیقه بی‌فعالیتی بدون سوکت متصل) یا خاموش شدن سرور، پوشه اتاق را حذف می‌کند. در شروع مجدد، پوشه‌های یتیم پاک می‌شوند. |
-| محدودیت‌ها | حداکثر ۳۰۰ اتاق هم‌زمان، ۳۰ اتاق فعال به‌ازای هر IP، ۲ گیگابایت برای هر فایل، ۱۰ فایل در هر درخواست، ۱۰ گیگابایت در هر اتاق، ۱۰۰۰ آیتم در هر اتاق. |
+| Room code | 8 characters from an unambiguous alphabet (`23456789ABCDEFGHJKLMNPQRSTUVWXYZ`, 32 possibilities) → about 1.1 × 10¹² combinations; used in URLs as `/r/<code>`. |
+| Security code | 6 cryptographically random digits (`crypto.randomInt`) shown only on the room creator's screen. The second device must enter it. |
+| Attempt limit | 5 wrong attempts → 2-minute lock (`429 PAIR_LOCKED` with remaining time); attempt window is 5 minutes. "New code" resets the lock and attempts. |
+| Tokens | Each device has a random 192-bit (`base64url`) token: `hostToken` when creating the room and `guestToken` when joining. The server only stores **SHA-256 hashes** and compares in constant time. The token alone decides the role (`host` or `guest`). |
+| Authentication | Every room, item and file route accepts `Authorization: Bearer <token>` or `?token=` (for `<img>`, `<video>` and `<a download>`). Tokens are never included in the other device's state or events; file URLs are built with the requester's own token. |
+| Creator-only action | Only `host` may call `POST /api/rooms/:code/regenerate-code` (the other device gets `403 FORBIDDEN`). |
+| Two-way access | After pairing, both roles can send text, upload files, end the room and download/preview files. |
+| Sharing gate | Until the second device joins, `POST /text` and `POST /files` are rejected with `409 NOT_PAIRED`, and the UI does not offer sending. |
+| Single second device | A room accepts exactly one second device; a second join request gets `409 ALREADY_PAIRED`. |
+| Files | Stored under a random UUID name in `uploads/<roomCode>/`; the original name is kept in memory only. There is no public direct path for downloads. |
+| Safe preview | Inline preview only for raster images (jpg/png/gif/webp/avif/bmp), video, audio, PDF and text files ≤512 KB. **HTML, SVG and scripts are never displayed inline** and are only downloadable. The type is derived from the extension, never from the client-supplied MIME. |
+| Security headers | Strict `Content-Security-Policy` (`script-src 'self'`, `object-src 'none'`, …), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(self)` and `Cache-Control: private, no-store` for room content. |
+| XSS protection | All text and file names are rendered via `textContent`/safe DOM construction; there is no `innerHTML` with user data. |
+| Input sanitizing | Names and file names are sanitized (path stripped, control characters removed, length limited); files are bounded by size and count and removed completely on error. |
+| Data lifetime | Closing the room (by either device), room expiry (30 minutes idle with no connected socket) or shutting down the server deletes the room's folder. Orphan folders are removed on startup. |
+| Limits | Up to 300 concurrent rooms, 30 active rooms per IP, 2 GB per file, 10 files per request, 10 GB per room, 1000 items per room. |
 
-### آنچه dropFile تضمین نمی‌کند
+### What dropFile does not guarantee
 
-- **رمزنگاری سرتاسری (E2E) وجود ندارد.** ارتباطات روی HTTP محلی انجام می‌شود؛ هر کسی که در همان شبکه بتواند ترافیک را شنود کند (مثلاً روی وای‌فای عمومیِ ناامن) می‌تواند محتوای فایل‌ها را ببیند. dropFile برای **شبکه‌های مورد اعتماد** (خانه، دفتر، هات‌اسپات شخصی) ساخته شده است.
-- اگر می‌خواهی روی شبکه‌های ناامن‌تر استفاده کنی، سرور را پشت HTTPS (پروکسی معکوس با گواهی معتبر یا گواهی محلی مورد اعتماد) قرار بده؛ در آن صورت اسکن زنده دوربین هم فعال می‌شود.
-- کد امنیتی از حدس زدن آنلاین جلوگیری می‌کند، اما در برابر کسی که فایل‌های روی دیسک میزبان یا حافظه سرور را بخواند محافظتی نیست.
+- **There is no end-to-end encryption (E2E).** Traffic uses plain local HTTP; anyone who can sniff the same network (for example on an insecure public Wi-Fi) can read the file contents. dropFile is built for **trusted networks** (home, office, personal hotspot).
+- For less trusted networks, put the server behind HTTPS (a reverse proxy with a valid or locally trusted certificate); live camera scanning also becomes available.
+- The security code prevents online guessing, but does not protect against someone reading the host's disk or server memory.
 
 ---
 
-## پیکربندی
+## Configuration
 
-همه تنظیمات با متغیرهای محیطی (یا آرگومان‌های `createServer` در تست‌ها) قابل تغییرند:
+All settings are environment variables (or `createServer` overrides in tests):
 
-| متغیر | پیش‌فرض | توضیح |
+| Variable | Default | Description |
 | --- | --- | --- |
-| `PORT` | `3000` | پورت سرور HTTP. |
-| `HOST` | `0.0.0.0` | آدرس گوش‌دادن سرور (برای دسترسی از شبکه محلی باید `0.0.0.0` یا IP شبکه باشد). |
-| `PUBLIC_URL` | (خالی) | اگر برنامه پشت پروکسی/HTTPS یا با دامنه/آی‌پی خاصی باز می‌شود، این آدرس در QR و لینک‌ها استفاده می‌شود (مثل `https://drop.example.lan`). |
-| `UPLOADS_DIR` | `./uploads` | مسیر ذخیره‌سازی موقت فایل‌ها. |
-| `MAX_FILE_SIZE_MB` | `2048` | حداکثر حجم هر فایل (مگابایت). |
-| `MAX_FILES_PER_SEND` | `10` | حداکثر تعداد فایل در هر ارسال (۱ تا ۲۰). |
-| `MAX_ROOM_SIZE_GB` | `10` | حداکثر حجم کل فایل‌های هر اتاق (گیگابایت). |
-| `ROOM_TTL_MINUTES` | `30` | مدت انقضای اتاق بی‌فعالیت (دقیقه). |
-| `DROPFILE_LANG` | (خودکار) | زبان پیام‌های خط فرمان سرور: `fa` یا `en`. اگر تنظیم نشود، از `LC_ALL`/`LANG` و در نهایت فارسی استفاده می‌شود. |
-| `OPEN_BROWSER` | (خالی) | مقدار `1` مثل سوئیچ `--open` عمل می‌کند و مرورگر را باز می‌کند. |
+| `PORT` | `3000` | HTTP server port. |
+| `HOST` | `0.0.0.0` | Listen address (use `0.0.0.0` or a LAN IP for local network access). |
+| `PUBLIC_URL` | (empty) | When the app is behind a proxy/HTTPS or a custom hostname/IP, this URL is used in the QR code and links (e.g. `https://drop.example.lan`). |
+| `UPLOADS_DIR` | `./uploads` | Temporary storage path for files. |
+| `MAX_FILE_SIZE_MB` | `2048` | Maximum size per file (MB). |
+| `MAX_FILES_PER_SEND` | `10` | Maximum files per send (1–20). |
+| `MAX_ROOM_SIZE_GB` | `10` | Maximum total file size per room (GB). |
+| `ROOM_TTL_MINUTES` | `30` | Idle room expiry (minutes). |
+| `DROPFILE_LANG` | `en` | Language of server terminal messages: `en` or `fa`. Falls back to `LC_ALL`/`LANG`, then English. |
+| `OPEN_BROWSER` | (empty) | `1` behaves like `--open` and opens the browser. |
 
-برخی محدودیت‌های ثابت (قابل تغییر در `createServer` برای تست): حداکثر طول متن ۵۰٬۰۰۰ نویسه، ۵ تلاش پیوستن، قفل ۲ دقیقه‌ای، پنجره ۵ دقیقه‌ای، ۱۰۰۰ آیتم در اتاق، ۳۰۰ اتاق هم‌زمان و ۳۰ اتاق به‌ازای هر IP.
+Some fixed limits (overridable in `createServer` for tests): max text length 50,000 characters, 5 join attempts, 2-minute lock, 5-minute attempt window, 1000 items per room, 300 concurrent rooms and 30 rooms per IP.
 
 ---
 
-## آزمایش و توسعه
+## Testing and development
 
 ```bash
-npm test            # تست‌های API و Socket.IO (Node test runner، بدون مرورگر)
-npm run test:e2e    # تست سرتاسری مرورگری با Chrome/Edge (playwright-core)
+npm test            # API and Socket.IO tests (Node test runner, no browser)
+npm run test:e2e    # browser end-to-end test with Chrome/Edge (playwright-core)
 ```
 
-- `npm test` فایل `tests/api.test.js` را اجرا می‌کند: ساخت اتاق، QR و لینک، احراز هویت و نقش‌ها، پیوستن/قفل/کد جدید، `NOT_PAIRED` قبل از پیوستن، ارسال متن و فایل از هر دو سمت، آپلود UTF-8، پیش‌نمایش امن (رد HTML/SVG)، محدودیت‌ها، Socket.IO (اسنپ‌شات، حضور، `room:paired`، `item:new`، `room:closed`)، انقضا با Janitor، محدودیت اتاق به‌ازای IP، دوزبانه بودن پیام‌های API و نام‌های پیش‌فرض دستگاه، و قفل زوم در viewport.
-- تست‌های هسته اپ iOS: `sh ios/tests/run-core-tests.sh` (روی مک/لینوکس یا ویندوز با Swift toolchain) همان منطق سرور Swift را بدون UIKit آزمایش می‌کند؛ جزئیات و وضعیت اعتبارسنجی در [ios/README.md](ios/README.md).
-- `npm run test:e2e` فایل `tests/e2e.js` را اجرا می‌کند: یک مرورگر دسکتاپ (سازنده اتاق) و یک مرورگر موبایل با User-Agent آیفون (دستگاه دوم). مسیر کامل شامل QR واقعی (رمزگشایی با jsQR)، عکس گرفتن از QR، باز شدن و بسته شدن مودال اسکن زنده با دوربین مجازی Chrome، کد اشتباه/درست، ارسال متن و فایل در **هر دو جهت**، برچسب‌های «ارسال تو / از طرف …»، پیش‌نمایش، دانلود واقعی فایل، فیلترها، رفرش/بازیابی هر دو دستگاه، بستن اتاق توسط دستگاه دوم و پاک شدن فایل‌ها، بررسی نبود خطای کنسول و نبود سرریز افقی در موبایل آزمایش می‌شود. همچنین **ترتیب بخش‌های اتاق** (موارد اتاق → ارسال فایل → ارسال متن) در دسکتاپ و موبایل، **غیرفعال بودن زوم** (viewport، `touch-action` و رویدادهای gesture/wheel) و **مسیر کامل انگلیسی** با تغییر زبان در میانه اتاق بررسی می‌شود. برای ذخیره اسکرین‌شات‌ها: `SHOTS_DIR=./tests/screenshots npm run test:e2e` (در PowerShell: `$env:SHOTS_DIR = "tests/screenshots"; npm run test:e2e`). اگر Chrome در مسیر پیش‌فرض نبود، `CHROME_PATH` را تنظیم کن.
+- `npm test` runs `tests/api.test.js`: room creation, QR and links, auth and roles, joining/lockout/new code, `NOT_PAIRED` before pairing, text and file sending from both sides, UTF-8 uploads, safe previews (HTML/SVG rejected), limits, Socket.IO (`room:snapshot`, presence, `room:paired`, `item:new`, `room:closed`), expiry via janitor, per-IP room cap, bilingual API messages and default device names, and the viewport zoom lock.
+- iOS host core tests: `sh ios/tests/run-core-tests.sh` (macOS/Linux, or Windows with a Swift toolchain) exercises the Swift server logic without UIKit; see [ios/README.md](ios/README.md) for details and validation status.
+- `npm run test:e2e` runs `tests/e2e.js`: one desktop browser (room creator) and one mobile browser with an iPhone user agent (second device). It covers a real QR (decoded with jsQR), taking a photo of the QR, opening/closing the live scanner modal with Chrome's fake camera, wrong/correct codes, sending text and files in **both directions**, "Sent by you / From …" chips, previews, real file downloads, filters, refresh/resume on both devices, ending the room from the second device and file cleanup, plus **section order** in the room (items → file upload → text) on desktop and mobile, **zoom being disabled** (viewport, `touch-action`, gesture/wheel handlers), and the **full English flow** including switching language inside an active room. No console errors and no horizontal overflow on mobile are allowed. Save screenshots with `SHOTS_DIR=./tests/screenshots npm run test:e2e` (PowerShell: `$env:SHOTS_DIR = "tests/screenshots"; npm run test:e2e`). Set `CHROME_PATH` if Chrome is not in the default location.
 
-ساختار پروژه:
+Project structure:
 
 ```text
 dropFile/
-├─ server.js                  نقطه ورود (اجرای سرور، چاپ آدرس‌های LAN، --open)
+├─ server.js                  Entry point (starts the server, prints LAN URLs, --open)
 ├─ src/
-│  ├─ app.js                  Express + Socket.IO، مسیرهای API، هدرهای امنیتی، Janitor
-│  ├─ store.js                مدل اتاق دوطرفه، پیوستن دستگاه دوم، قفل تلاش، DTOهای هر نقش
-│  ├─ util.js                 کد اتاق/توکن، هش، پاک‌سازی نام، تشخیص نوع فایل برای پیش‌نمایش
-│  ├─ network.js              پیدا کردن آدرس‌های LAN و انتخاب بهترین آدرس برای QR
-│  ├─ messages.js             پیام‌های دوزبانه سرور (فارسی/انگلیسی) و انتخاب زبان از درخواست
-│  └─ config.js               بارگذاری تنظیمات از محیط
+│  ├─ app.js                  Express + Socket.IO, API routes, security headers, janitor
+│  ├─ store.js                Two-way room model, pairing, attempt lock, per-role DTOs
+│  ├─ util.js                 Room code/token, hashing, name sanitizing, preview type detection
+│  ├─ network.js              LAN address discovery and best QR address selection
+│  ├─ messages.js             Bilingual (en/fa) server messages and request language selection
+│  └─ config.js               Environment configuration
 ├─ public/
-│  ├─ index.html              پوسته برنامه (RTL/LTR، بدون زوم، CSP-friendly، بارگذاری jsQR و Socket.IO)
-│  ├─ css/style.css           طراحی کامل، تم روشن/تاریک، واکنش‌گرا، انیمیشن‌ها
-│  ├─ js/                     app.js (روتر)، i18n.js (دیکشنری و تغییر زبان)، core.js، home.js، sender.js (ساخت اتاق)، receiver.js (پیوستن)، room.js (اتاق مشترک)، scanner.js (خواندن QR)
-│  ├─ vendor/                 کتابخانه‌های آفلاین jsQR.js و socket.io.min.js
-│  ├─ fonts/                  وزیرمتن (woff2، محلی)
-│  ├─ icons/                  لوگو (SVG) و آیکون‌های PNG (۱۹۲، ۵۱۲، maskable، apple-touch)
-│  ├─ manifest.webmanifest    مانیفست PWA
-│  └─ sw.js                   سرویس‌ورکر پوسته برنامه
+│  ├─ index.html              App shell (RTL/LTR, no zoom, CSP-friendly, loads jsQR and the local Socket.IO client)
+│  ├─ css/style.css           Full design, dark theme by default + optional light theme, responsive, animations
+│  ├─ js/                     app.js (router), i18n.js (dictionary + language switch), core.js, home.js,
+│  │                          sender.js (create room), receiver.js (join), room.js (shared room), scanner.js (QR)
+│  ├─ vendor/                 Offline browser libraries: jsQR.js + socket.io.min.js
+│  ├─ fonts/                  Vazirmatn (woff2, local)
+│  ├─ icons/                  Logo (SVG) and PNG icons (192, 512, maskable, apple-touch)
+│  ├─ manifest.webmanifest    PWA manifest (English labels)
+│  └─ sw.js                   App-shell service worker (cache v6)
 ├─ tests/
-│  ├─ api.test.js             تست‌های API و Socket.IO
-│  └─ e2e.js                  تست سرتاسری مرورگری
-├─ docs/screenshots/          تصاویر README (فارسی و انگلیسی)
-├─ ios/                       اپ میزبان iOS (SwiftUI) + تست‌های هسته + README
-│  ├─ DropFileHost/            پروژه Xcode، سرور Swift و منطق Core
-│  ├─ tests/                  تست‌های هسته Swift (Foundation-only)
-│  └─ ci/ios-unsigned-build.yml
-├─ README.md                  راهنمای فارسی
-├─ README.en.md               English guide
+│  ├─ api.test.js             API and Socket.IO tests
+│  └─ e2e.js                  Browser end-to-end test
+├─ docs/screenshots/          README images (desktop views)
+├─ ios/                       iOS host app (SwiftUI) + core tests + README
+│  ├─ DropFileHost/            Xcode project, Swift server and Core logic
+│  ├─ tests/                  Foundation-only Swift core tests
+│  ├─ ci/ios-unsigned-build.yml
+│  ├─ README.md               English iOS guide
+│  └─ README.fa.md            Persian iOS guide
+├─ README.md                  This English guide (default)
+├─ README.fa.md               Persian guide
 ├─ Run dropFile - Windows.bat
 ├─ Run dropFile - macOS.command
 ├─ run-dropfile-linux.sh
 └─ LICENSE
 ```
 
-**فرانت‌اند بدون مرحله build:** ماژول‌های بومی ES (`<script type="module">`)، روتر History API در `public/js/app.js` با مسیرهای `/`، `/send` (ساخت اتاق)، `/receive` (پیوستن به اتاق)، `/r/:code` (اتاق)، و مدیریت تم/زبان پیش از رندر با `theme-init.js`. کتابخانه‌های `jsQR` و کلاینت `socket.io` به‌صورت محلی از `/vendor/` بارگذاری می‌شوند (`public/vendor/socket.io.min.js` نسخه هم‌خوان با سرور) تا رابط وب روی هر دو سرور Node و iOS بدون وابستگی به مسیرهای ویژه کار کند. هر دو جریان بعد از پیوستن از یک ماژول مشترک `public/js/room.js` استفاده می‌کنند؛ نام فایل‌های `sender.js` و `receiver.js` فقط تاریخی‌اند و نقش «فرستنده/گیرنده» ندارند.
+**No build step:** native ES modules (`<script type="module">`), a History API router in `public/js/app.js` with `/`, `/send` (create room), `/receive` (join room) and `/r/:code` (room), and pre-render theme/language setup in `theme-init.js` (English + dark by default; these defaults are verified by the tests). Both `jsQR` and the `socket.io` browser client are loaded locally from `/vendor/` (`public/vendor/socket.io.min.js`, same version as the server) so the web UI works with both the Node server and the iOS host server without relying on server-specific routes. Both flows use the same `public/js/room.js` module after pairing; the file names `sender.js` and `receiver.js` are historical and do not imply sender/receiver roles.
 
-**دوزبانگی:** همه رشته‌های رابط کاربری در `public/js/i18n.js` (کلیدهای `fa` و `en`) قرار دارند. زبان انتخابی در `localStorage` با کلید `dropfile:lang` ذخیره می‌شود و با `setLang()` روی `<html lang dir>`، متن‌های ثابت (`data-i18n`) و نمای فعال اعمال می‌گردد. اعداد، تاریخ/ساعت، واحدها، برچسب دسته‌بندی فایل‌ها و نام پیش‌فرض دستگاه‌ها هم با زبان هماهنگ می‌شوند. در سمت سرور، `src/messages.js` پیام‌های خطا را بر اساس `?lang=`، هدر `X-Lang` یا `Accept-Language` (پیش‌فرض: فارسی) برمی‌گرداند و کلاینت این هدرها را خودکار می‌فرستد.
+**Bilingual support:** every UI string lives in `public/js/i18n.js` (keys for `en` and `fa`). English is the default; Persian is only used when the visitor picks it with the language button. The choice is stored in `localStorage` under `dropfile:lang` and applied by `setLang()` to `<html lang dir>`, static markup (`data-i18n`) and the active view. Numbers, clock times, units, file-category labels and default device names follow the language too. The default theme is dark (`dropfile:theme` stores an optional light choice). On the server, `src/messages.js` localizes error messages from `?lang=`, the `X-Lang` header or `Accept-Language` (English by default); the client sends these headers automatically.
 
-**API خلاصه:**
+**API summary:**
 
-| متد و مسیر | دسترسی | کار |
+| Method & path | Access | Purpose |
 | --- | --- | --- |
-| `GET /api/health` | عمومی | بررسی سلامت سرور |
-| `GET /api/info` | عمومی | آدرس‌های LAN، آدرس پیشنهادی و محدودیت‌ها |
-| `POST /api/rooms` | عمومی | ساخت اتاق؛ بدنه `{ name, type }`؛ خروجی `room`، `pairingCode`، `joinUrl`، `qrDataUrl`، `localOnly` و `hostToken` |
-| `GET /api/rooms/:code/public` | عمومی | اطلاعات حداقلی برای صفحه پیوستن (بدون کد امنیتی، QR و توکن) |
-| `POST /api/rooms/:code/pair` | عمومی (کد امنیتی) | پیوستن دستگاه دوم؛ بدنه `{ code, name, type }`؛ خروجی `guestToken` و وضعیت اتاق |
-| `GET /api/rooms/:code` | هر یک از دو دستگاه | وضعیت کامل اتاق و آیتم‌ها |
-| `POST /api/rooms/:code/regenerate-code` | فقط سازنده اتاق | ساخت کد امنیتی جدید |
-| `POST /api/rooms/:code/text` | هر دو دستگاه (پس از پیوستن) | ارسال متن؛ بدنه `{ text }` |
-| `POST /api/rooms/:code/files` | هر دو دستگاه (پس از پیوستن) | آپلود چند فایل (`multipart` با فیلد `files`) |
-| `DELETE /api/rooms/:code` | هر دو دستگاه | بستن اتاق و حذف فایل‌ها |
-| `GET /api/rooms/:code/files/:itemId/download?token=…` | هر دو دستگاه | دانلود با نام اصلی (`Content-Disposition: attachment`) |
-| `GET /api/rooms/:code/files/:itemId/preview?token=…` | هر دو دستگاه | پیش‌نمایش inline فقط برای انواع امن |
+| `GET /api/health` | Public | Server health check |
+| `GET /api/info` | Public | LAN addresses, recommended URL and limits |
+| `POST /api/rooms` | Public | Create a room; body `{ name, type }`; returns `room`, `pairingCode`, `joinUrl`, `qrDataUrl`, `localOnly`, `hostToken` |
+| `GET /api/rooms/:code/public` | Public | Minimal info for the join page (no security code, QR or tokens) |
+| `POST /api/rooms/:code/pair` | Public (security code) | Join as second device; body `{ code, name, type }`; returns `guestToken` + room state |
+| `GET /api/rooms/:code` | Either device | Full room state and items |
+| `POST /api/rooms/:code/regenerate-code` | Room creator only | Generate a new security code |
+| `POST /api/rooms/:code/text` | Either device (after pairing) | Send text; body `{ text }` |
+| `POST /api/rooms/:code/files` | Either device (after pairing) | Upload several files (`multipart`, field `files`) |
+| `DELETE /api/rooms/:code` | Either device | Close the room and delete files |
+| `GET /api/rooms/:code/files/:itemId/download?token=…` | Either device | Download with original name (`Content-Disposition: attachment`) |
+| `GET /api/rooms/:code/files/:itemId/preview?token=…` | Either device | Inline preview for safe types only |
 
-کدهای خطای رایج: `401 UNAUTHORIZED` (توکن نامعتبر یا غایب)، `403 FORBIDDEN` (کار مخصوص سازنده اتاق)، `404 ROOM_NOT_FOUND`، `409 NOT_PAIRED` (هنوز دستگاه دوم وصل نشده)، `409 ALREADY_PAIRED` (اتاق دو دستگاهش را دارد)، `429 PAIR_LOCKED` (قفل موقت پس از تلاش‌های نادرست).
+Common error codes: `401 UNAUTHORIZED` (missing/invalid token), `403 FORBIDDEN` (creator-only action), `404 ROOM_NOT_FOUND`, `409 NOT_PAIRED` (second device not joined yet), `409 ALREADY_PAIRED` (room already has two devices), `429 PAIR_LOCKED` (temporary lock after wrong attempts).
 
-پیام خطاهای API (`error`) دو زبانه است: زبان با `?lang=en` یا هدر `X-Lang: en` یا `Accept-Language: en` انتخاب می‌شود و در غیر این صورت فارسی برمی‌گردد. کد خطا (`code`) و فیلدهای عددی مثل `retryAfter` و `attemptsLeft` در هر دو زبان یکسان‌اند.
+API error messages (`error`) are bilingual: English is returned by default; pick Persian with `?lang=fa`, the `X-Lang: fa` header or `Accept-Language: fa`. The error `code` and numeric fields such as `retryAfter` and `attemptsLeft` are language-independent.
 
-**رویدادهای Socket.IO** (احراز هویت با `auth: { roomCode, token }`؛ کلاینت وب فقط با transport وب‌سوکت وصل می‌شود تا با سرور Node و سرور iOS سازگار باشد؛ خطاهای اتصال: `ROOM_NOT_FOUND`، `UNAUTHORIZED`، `ROOM_CLOSED`):
+**Socket.IO events** (auth with `auth: { roomCode, token }`; the web client connects with the websocket transport only so it works with both the Node server and the iOS server; connection errors: `ROOM_NOT_FOUND`, `UNAUTHORIZED`, `ROOM_CLOSED`):
 
-- `room:snapshot` — وضعیت کامل اتاق برای همان سوکت (سازنده اتاق تا قبل از پیوستن، `pairingCode`، `joinUrl`، `qrDataUrl` و `localOnly` را هم می‌گیرد).
-- `room:paired` — فقط برای سازنده اتاق، وقتی دستگاه دوم وارد شد.
-- `item:new` — آیتم تازه؛ برای هر سوکت با توکن خودش شخصی‌سازی می‌شود (`from` و آدرس‌های فایل).
-- `peer:presence` — `{ role, online }` برای نقش مقابل.
-- `room:closed` — `{ reason }` برای هر دو طرف.
-- `room:touch` — از سمت کلاینت برای تمدید عمر اتاق.
-
-## تحلیل پروژه مرجع
-
-پروژه مرجع (`dropFile` نسخه ۱٫۳٫۰، ساخته **M.M.Azizi**، مجوز MIT) یک برنامه Express + Socket.IO بدون مرحله build است: یک فایل `server.js` (حدود ۱۶ کیلوبایت) و پوشه `public/` شامل `index.html`، `style.css`، `app.js` و `favicon.svg`، همراه با README فارسی/انگلیسی، تصاویر، و لانچرهای ویندوز/مک/لینوکس. وابستگی‌های آن Express 4، Socket.IO 4، Multer 1.x و qrcode است.
-
-**نقاط قوت پروژه مرجع**
-
-- راه‌اندازی بسیار ساده (نصب Node.js، اجرای یک فایل، اسکن QR) و بدون وابستگی به سرویس بیرونی.
-- تمرکز روی انتقال روان: ارسال متن/فایل، پیش‌نمایش، تاریخچه، جستجو و مرتب‌سازی، برچسب‌گذاری و حذف.
-- اشتراک‌گذاری چنددستگاهی در یک اتاق مشترک با QR، فهرست دستگاه‌های آنلاین (نام، نوع، IP) و مدیریت اعتماد دستگاه‌ها (Trust / Untrust / Block / Forget).
-- تجربه کاربری کامل: تم روشن/تاریک، اعلان صوتی، فید فعالیت، ناوبری موبایل و دسکتاپ.
-- مستندسازی خوب و لانچرهای آماده برای هر سه سیستم‌عامل.
-
-**محدودیت‌ها و انگیزه ساخت نسخه جدید**
-
-- در نسخه مرجع، اتاق مشترک است و چند دستگاه می‌توانند به یک نشست وصل شوند؛ **کد امنیتی ۶ رقمی و تأیید دوطرفه‌ای در آن دیده نمی‌شود**. در dropFile 2 همان ایده اتاق مشترک دوطرفه حفظ شده، اما اتاق دقیقاً برای **دو دستگاه** است: کد ۸ کاراکتری غیرقابل‌حدس، کد امنیتی ۶ رقمی برای پیوستن دستگاه دوم و قفل خودکار پس از تلاش‌های نادرست.
-- لایه امنیتی نسخه مرجع سبک‌تر است (بدون توکن‌های مستقل برای هر دستگاه، بدون محدودیت تلاش پیوستن، بدون CSP و بدون جداسازی مسیرهای پیش‌نمایش/دانلود). در نسخه جدید دسترسی اتاق و فایل‌ها فقط با توکن هر یک از دو دستگاه و از مسیرهای اختصاصی انجام می‌شود، پیش‌نمایش HTML/SVG مسدود است و هدرهای `nosniff`، CSP و `no-store` اعمال می‌شوند.
-- رابط کاربری نسخه مرجع با فونت سیستمی و ساختار تک‌صفحه‌ای پیاده شده بود؛ نسخه جدید **کاملاً فارسی و RTL**، **موبایل‌اول**، با فونت وزیرمتن محلی، روتر چندصفحه‌ای (`/send`، `/receive`، `/r/:code`)، انیمیشن‌های ملایم، پشتیبانی `prefers-reduced-motion` و PWA بازنویسی شده است.
-- اسکن QR روی HTTP معمولی در نسخه جدید با «عکس گرفتن از QR» و دوربین اصلی گوشی پوشش داده شده و برای HTTPS/localhost اسکن زنده دوربین هم اضافه شده است.
-- نسخه جدید با Express 5 و Multer 2 (نسخه‌های پشتیبانی‌شده فعلی)، ساختار ماژولار (`src/`), تست‌های خودکار API و تست سرتاسری مرورگری همراه است.
-
-**چه چیزهایی از پروژه مرجع الهام گرفته شد؟** ایده اصلی «انتقال محلی با QR بدون نصب اپلیکیشن»، سادگی اجرا با یک دستور، لانچرهای سه‌سیستم‌عامل، و ساختار بدون build. هویت بصری، کدها و رابط کاربری نسخه ۲ از نو نوشته شده‌اند. از M.M.Azizi بابت پروژه مرجع و ایده اولیه سپاسگزاریم.
+- `room:snapshot` — full state for that socket (the room creator also gets `pairingCode`, `joinUrl`, `qrDataUrl` and `localOnly` while waiting).
+- `room:paired` — sent only to the room creator when the second device joins.
+- `item:new` — a new item, personalized per socket token (`from` and file URLs).
+- `peer:presence` — `{ role, online }` for the opposite role.
+- `room:closed` — `{ reason }` for both sides.
+- `room:touch` — sent by the client to extend the room's lifetime.
 
 ---
 
-## عیب‌یابی
+## Design notes
 
-| مشکل | راه‌حل |
+dropFile follows the "no app install, QR + local network" idea of earlier local file-sharing web apps, and builds on it with a stricter two-device model and a modern, dependency-free implementation:
+
+- **Two devices per room:** instead of an open multi-device room, every room is exactly two devices with an unguessable 8-character room code, a 6-digit security code for the second device and an automatic lock after wrong attempts.
+- **Per-device tokens:** room and file access require each device's own token and dedicated download/preview routes; HTML/SVG previews are blocked and `nosniff`, CSP and `no-store` headers are applied.
+- **Modern UI:** **English (LTR) by default with a full Persian (RTL) translation**, mobile-first, dark theme by default with an optional light theme, locally bundled Vazirmatn font, a multi-route router (`/send`, `/receive`, `/r/:code`), soft animations, `prefers-reduced-motion` support and a PWA, with zoom disabled on phones.
+- **Camera options on a local network:** QR scanning on plain HTTP is covered by "Take a photo of the QR" and the main phone camera, and live camera scanning is available on HTTPS/localhost.
+- **Current stack:** Express 5 and Multer 2, a modular `src/` layout, automated API tests, a browser end-to-end test, and an optional native iOS host app.
+
+---
+
+## Troubleshooting
+
+| Problem | Solution |
 | --- | --- |
-| لانچر می‌گوید Node.js پیدا نشد | Node.js 20 یا جدیدتر را از `https://nodejs.org/` نصب کن و دوباره اجرا کن. لانچر مسیرهای رایج نصب را خودش می‌گردد، اما اگر در مسیر خاصی نصب کرده‌ای، پوشه‌اش را به `PATH` اضافه کن. |
-| لانچر می‌گوید نسخه Node قدیمی است | نسخه ۲۰ یا جدیدتر لازم است؛ نسخه فعلی را ارتقا بده. |
-| پیام «پورت ۳۰۰۰ در حال استفاده است» | یا برنامه دیگری را ببند، یا با `PORT=3100` (در PowerShell: `$env:PORT="3100"; npm start`) اجرا کن. |
-| گوشی صفحه را باز نمی‌کند | هر دو دستگاه باید روی یک شبکه باشند (نه وای‌فای مهمان یا شبکه جدا). آدرس پیشنهادی کنار `← پیشنهادی` در خروجی سرور را دستی در مرورگر گوشی باز کن. اگر VPN یا آداپتور مجازی روشن است، آدرس اشتباه انتخاب می‌شود؛ «لینک‌های دیگر شبکه» را در صفحه سازنده اتاق ببین یا `PUBLIC_URL` را تنظیم کن. |
-| سازنده اتاق دکمه ارسال را نمی‌بیند | تا وقتی دستگاه دوم با کد امنیتی ۶ رقمی وارد نشده، اتاق در حالت انتظار است و امکان ارسال وجود ندارد. |
-| ویندوز اجازه اتصال نمی‌دهد | در اولین اجرا، Windows Firewall ممکن است پنجره اجازه دسترسی شبکه بخواهد؛ گزینه **Private networks** را Allow کن. |
-| QR با دوربین اصلی خوانده نمی‌شود | روشنایی صفحه را زیاد کن، فاصله مناسبی بگیر، یا در `/receive` از «عکس گرفتن از QR» استفاده کن. |
-| دکمه «باز کردن دوربین و اسکن QR» نیست | این دکمه فقط روی HTTPS یا `localhost` نمایش داده می‌شود. روی HTTP از دوربین اصلی گوشی یا «عکس گرفتن از QR» استفاده کن یا سرور را پشت HTTPS ببر. |
-| کد امنیتی قفل شده | ۲ دقیقه صبر کن، یا سازنده اتاق دکمه «کد جدید» را بزند (قفل فوراً باز می‌شود). |
-| پیام «این اتاق به دو دستگاه متصل شده است» | هر اتاق فقط دو دستگاه می‌پذیرد. برای دستگاه سوم، از سازنده اتاق بخواه اتاق جدید بسازد. |
-| متن/فایل روی گوشی ذخیره نمی‌شود (iOS) | Safari در حالت ناشناس یا با محدودیت ذخیره‌سازی ممکن است دانلود را مسدود کند؛ از حالت عادی مرورگر استفاده کن یا فایل را با «پیش‌نمایش» باز کن. |
-| صفحه قدیمی نمایش داده می‌شود | یک‌بار رفرش کن؛ سرویس‌ورکر فقط پوسته را کش می‌کند و نسخه جدید را در پس‌زمینه می‌گیرد. در صورت نیاز کش مرورگر را پاک کن. |
-| میزبانی با آیفون (اپ iOS) | `ios/README.md` را ببین: ساخت با Xcode یا GitHub Actions، اجازه Local Network، روشن نگه‌داشتن اپ در پیش‌زمینه و استفاده از هات‌اسپات شخصی. |
-| فایل‌ها بعد از بستن برنامه باقی مانده‌اند | پوشه `uploads/` در شروع بعدی پاک‌سازی می‌شود؛ در حال اجرا هم با بستن اتاق یا انقضا حذف می‌شوند. |
+| Launcher says Node.js was not found | Install Node.js 20 or newer from `https://nodejs.org/` and run again. The launchers search common install folders, but if Node.js is in an unusual place, add its folder to `PATH`. |
+| Launcher says the Node version is too old | Version 20 or newer is required; upgrade Node.js. |
+| "Port 3000 is already in use" | Close the other app, or run on another port with `PORT=3100` (PowerShell: `$env:PORT="3100"; npm start`). |
+| The phone cannot open the page | Both devices must be on the same network (not a guest or isolated Wi-Fi). Open the recommended address printed by the server manually in the phone browser. If a VPN or virtual adapter is active, the wrong address may be chosen; check "Other network links" on the room creator's page or set `PUBLIC_URL`. |
+| The room creator does not see the send button | Until the second device joins with the 6-digit security code, the room stays in the waiting state and sending is disabled. |
+| Windows blocks connections | On first run Windows Firewall may ask for network access; allow **Private networks**. |
+| The main camera does not read the QR | Increase screen brightness, adjust the distance, or use "Take a photo of the QR" on `/receive`. |
+| The "Open camera and scan QR" button is missing | It is only shown on HTTPS or `localhost`. On HTTP use the main phone camera or "Take a photo of the QR", or put the server behind HTTPS. |
+| The security code is locked | Wait 2 minutes, or have the room creator press "New code" (unlocks immediately). |
+| "This room already has two devices" | Every room accepts exactly two devices. Ask the room creator to create a new room for a third device. |
+| Text/files are not saved on the phone (iOS) | Safari in Private mode or with storage restrictions may block downloads; use normal browsing or open the file with "Preview". |
+| An old page is shown | Refresh once; the service worker only caches the shell and fetches new versions in the background. Clear browser cache if needed. |
+| Files remain after closing the app | The `uploads/` folder is cleaned on the next start; while running, files are removed when a room is closed or expires. |
+| Hosting from an iPhone (iOS app) | See `ios/README.md`: build with Xcode or GitHub Actions, allow Local Network, keep the app in the foreground, and use Personal Hotspot if there is no Wi-Fi. |
+| The UI is in the wrong language | Press the small **EN / فا** button in the top bar (English is the default); the choice is remembered in `localStorage` (`dropfile:lang`). |
 
 ---
 
-## محدودیت‌ها و نقشه راه
+## Limitations and roadmap
 
-- **بدون TLS داخلی:** برای فعال شدن اسکن زنده روی گوشی‌های دیگر، HTTPS با گواهی معتبر لازم است (مثلاً Caddy/Nginx به‌عنوان پروکسی معکوس و `PUBLIC_URL`).
-- **بدون رمزنگاری سرتاسری:** محتوا روی دیسک میزبان به‌صورت خام است و در حافظه سرور نگه داشته می‌شود؛ برای شبکه‌های مورد اعتماد طراحی شده است.
-- **دو دستگاه در هر اتاق:** هر اتاق دقیقاً دو دستگاه دارد (سازنده + یک دستگاه دوم)؛ اتاق‌های گروهی با چند دستگاه هنوز پشتیبانی نمی‌شوند.
-- **حافظه موقت:** با ری‌استارت سرور، اتاق‌ها از بین می‌روند.
-- **تک‌نمونه:** آمار اتاق‌ها در حافظه همین پروسه است و برای چند نمونه پشت Load Balancer نیاز به ذخیره‌سازی مشترک دارد.
-- **نقشه راه:** رمزنگاری سرتاسری مبتنی بر کلید کد امنیتی، اتاق‌های گروهی چنددستگاهی، ازسرگیری آپلود پس از قطعی، ذخیره‌سازی پایدار، ارسال پوشه، QR روی ترمینال، و گواهی محلی خودکار برای HTTPS.
+- **No built-in TLS:** live camera scanning on other phones requires HTTPS with a trusted certificate (e.g. Caddy/Nginx as a reverse proxy and `PUBLIC_URL`).
+- **No end-to-end encryption:** content is stored in plain form on the host disk and kept in server memory; designed for trusted networks.
+- **Two devices per room:** every room is exactly two devices (creator + one second device); group rooms with more devices are not supported yet.
+- **In-memory state:** restarting the server loses rooms.
+- **Single instance:** room statistics live in the process memory; multiple instances behind a load balancer would need shared storage.
+- **Roadmap:** end-to-end encryption based on the security code, multi-device group rooms, resumable uploads after disconnects, persistent storage, folder transfer, terminal QR code, and automatic local certificates for HTTPS.
 
 ---
 
-## مجوز و قدردانی
+## License
 
-- کد این پروژه تحت مجوز **MIT** منتشر شده است؛ فایل [LICENSE](LICENSE) را ببین.
-- **Vazirmatn** (فونت): مجوز SIL Open Font License 1.1 — `public/fonts/Vazirmatn-LICENSE.txt`.
-- **jsQR**: مجوز Apache 2.0 — `public/vendor/jsQR-LICENSE.txt`.
-- کتابخانه‌های Express، Socket.IO، Multer و qrcode با مجوزهای MIT خودشان.
-- سپاس از پروژه مرجع **dropFile** اثر **M.M.Azizi** که الهام‌بخش این بازنویسی بود.
+- This project is released under the **MIT** license; see [LICENSE](LICENSE).
+- **Vazirmatn** (font): SIL Open Font License 1.1 — `public/fonts/Vazirmatn-LICENSE.txt`.
+- **jsQR**: Apache 2.0 — `public/vendor/jsQR-LICENSE.txt`.
+- Express, Socket.IO, Multer and qrcode are used under their own MIT licenses.
+

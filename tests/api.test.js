@@ -243,7 +243,8 @@ test('health, info, security headers and SPA fallbacks', async () => {
     assert.equal(page.status, 200, route);
     assert.match(page.headers.get('content-type') || '', /text\/html/);
     const html = await page.text();
-    assert.match(html, /<html lang="fa" dir="rtl"/);
+    // English + dark theme are the defaults (Persian is opt-in).
+    assert.match(html, /<html lang="en" dir="ltr" data-theme="dark"/);
     assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
     assert.match(page.headers.get('content-security-policy') || '', /default-src 'self'/);
     assert.match(page.headers.get('content-security-policy') || '', /script-src 'self'/);
@@ -265,9 +266,22 @@ test('health, info, security headers and SPA fallbacks', async () => {
   assert.equal(sw.status, 200);
   assert.match(sw.headers.get('cache-control') || '', /no-cache/);
   const swText = await sw.text();
-  assert.match(swText, /'v5'/);
+  assert.match(swText, /'v6'/);
   assert.match(swText, /\/js\/i18n\.js/);
   assert.match(swText, /\/vendor\/socket\.io\.min\.js/);
+
+  // Defaults: English UI and dark theme; manifest follows the English default.
+  const manifest = await api('/manifest.webmanifest', { raw: true });
+  const manifestData = JSON.parse(await manifest.text());
+  assert.equal(manifestData.lang, 'en');
+  assert.equal(manifestData.dir, 'ltr');
+  assert.equal(manifestData.short_name, 'dropFile');
+  assert.equal(manifestData.shortcuts.length, 2);
+  const i18nSource = await (await api('/js/i18n.js', { raw: true })).text();
+  assert.match(i18nSource, /return 'en';/);
+  const themeInit = await (await api('/js/theme-init.js', { raw: true })).text();
+  assert.match(themeInit, /var theme = stored === 'light' \|\| stored === 'dark' \? stored : 'dark';/);
+  assert.match(themeInit, /var lang = 'en';/);
 
   // The Socket.IO browser client is served from our own static assets so the
   // embedded iOS server (which only implements the WebSocket transport) can
@@ -1071,41 +1085,37 @@ test('per-IP room cap and request size limits are enforced', async () => {
   }
 });
 
-test('API messages and default device names are bilingual (fa default, en on request)', async () => {
-  // Persian is the default when no language hint is sent.
-  const missingFa = await api('/api/rooms/ZZZZZZZZ/public');
+test('API messages and default device names are bilingual (en default, fa on request)', async () => {
+  // English is the default when no language hint is sent.
+  const missingDefault = await api('/api/rooms/ZZZZZZZZ/public');
+  assert.equal(missingDefault.status, 404);
+  assert.equal(missingDefault.data.code, 'ROOM_NOT_FOUND');
+  assert.match(missingDefault.data.error, /Room not found/);
+
+  // Accept-Language: fa-IR,fa;q=0.9 → Persian.
+  const missingFa = await api('/api/rooms/ZZZZZZZZ/public', {
+    headers: { 'Accept-Language': 'fa-IR,fa;q=0.9' }
+  });
   assert.equal(missingFa.status, 404);
   assert.equal(missingFa.data.code, 'ROOM_NOT_FOUND');
   assert.match(missingFa.data.error, /اتاق پیدا نشد/);
 
-  // Accept-Language: en-US,en;q=0.9 → English.
-  const missingEn = await api('/api/rooms/ZZZZZZZZ/public', {
-    headers: { 'Accept-Language': 'en-US,en;q=0.9' }
-  });
-  assert.equal(missingEn.status, 404);
-  assert.equal(missingEn.data.code, 'ROOM_NOT_FOUND');
-  assert.match(missingEn.data.error, /Room not found/);
-
-  // ?lang=en also works.
-  const missingQuery = await api('/api/rooms/ZZZZZZZZ/public?lang=en');
+  // ?lang=fa also works.
+  const missingQuery = await api('/api/rooms/ZZZZZZZZ/public?lang=fa');
   assert.equal(missingQuery.status, 404);
-  assert.match(missingQuery.data.error, /Room not found/);
+  assert.match(missingQuery.data.error, /اتاق پیدا نشد/);
 
-  // English default names when the client sends no name.
-  const created = await api('/api/rooms', {
-    method: 'POST',
-    headers: { 'X-Lang': 'en' },
-    body: {}
-  });
+  // English default names when the client sends no name or language.
+  const created = await api('/api/rooms', { method: 'POST', body: {} });
   assert.equal(created.status, 201);
   assert.equal(created.data.room.host.name, 'Host');
   assert.equal(created.data.room.host.type, 'Device');
 
   const code = created.data.room.code;
+  const wrongCode = String((Number(created.data.pairingCode) + 1) % 1_000_000).padStart(6, '0');
   const wrongEn = await api(`/api/rooms/${code}/pair`, {
     method: 'POST',
-    headers: { 'X-Lang': 'en' },
-    body: { code: String((Number(created.data.pairingCode) + 1) % 1_000_000).padStart(6, '0'), name: 'Phone' }
+    body: { code: wrongCode, name: 'Phone' }
   });
   assert.equal(wrongEn.status, 400);
   assert.equal(wrongEn.data.code, 'INVALID_CODE');
@@ -1113,17 +1123,29 @@ test('API messages and default device names are bilingual (fa default, en on req
   assert.match(wrongEn.data.error, /attempts remaining/i);
   assert.equal(wrongEn.data.attemptsLeft, 4);
 
+  // Persian on request, including localized counters and default names.
+  const wrongFa = await api(`/api/rooms/${code}/pair`, {
+    method: 'POST',
+    headers: { 'X-Lang': 'fa' },
+    body: { code: wrongCode, name: 'Phone' }
+  });
+  assert.equal(wrongFa.status, 400);
+  assert.match(wrongFa.data.error, /نادرست/);
+  assert.equal(wrongFa.data.attemptsLeft, 3);
+
   const paired = await api(`/api/rooms/${code}/pair`, {
     method: 'POST',
-    headers: { 'X-Lang': 'en' },
+    headers: { 'X-Lang': 'fa' },
     body: { code: created.data.pairingCode, name: '' }
   });
   assert.equal(paired.status, 200);
-  assert.equal(paired.data.room.guest.name, 'Second device');
-  assert.equal(paired.data.room.guest.type, 'Device');
+  assert.equal(paired.data.room.guest.name, 'دستگاه دوم');
+  assert.equal(paired.data.room.guest.type, 'دستگاه');
 
-  // Persian device names remain the default for Persian requests.
-  const createdFa = await createRoom({ name: undefined });
-  assert.equal(createdFa.room.host.name, 'لپ‌تاپ تست');
+  // Persian host default names for Persian requests.
+  const createdFa = await api('/api/rooms', { method: 'POST', headers: { 'X-Lang': 'fa' }, body: {} });
+  assert.equal(createdFa.status, 201);
+  assert.equal(createdFa.data.room.host.name, 'میزبان');
+  assert.equal(createdFa.data.room.host.type, 'دستگاه');
 });
 

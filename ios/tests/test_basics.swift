@@ -73,8 +73,10 @@ func testUtil() {
 }
 
 func testMessages() {
-    check(DropFileMessages.resolveLang(query: [:], headers: [:]) == "fa", "default language is fa")
+    check(DropFileMessages.resolveLang(query: [:], headers: [:]) == "en", "default language is en")
+    check(DropFileMessages.resolveLang(query: ["lang": "fa"], headers: [:]) == "fa", "?lang=fa")
     check(DropFileMessages.resolveLang(query: ["lang": "en"], headers: [:]) == "en", "?lang=en")
+    check(DropFileMessages.resolveLang(query: [:], headers: ["x-lang": "fa"]) == "fa", "X-Lang fa")
     check(DropFileMessages.resolveLang(query: [:], headers: ["x-lang": "en"]) == "en", "X-Lang en")
     check(DropFileMessages.resolveLang(query: [:], headers: ["accept-language": "fa-IR,fa;q=0.9,en;q=0.8"]) == "fa", "Accept-Language fa")
     check(DropFileMessages.resolveLang(query: [:], headers: ["accept-language": "en-US,en;q=0.9"]) == "en", "Accept-Language en")

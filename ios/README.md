@@ -1,193 +1,181 @@
-# dropFile Host for iOS — میزبان dropFile روی آیفون
+# dropFile Host for iOS — run dropFile on an iPhone
 
 <p align="center">
-  <strong>فارسی</strong> · <a href="#english">English</a>
+  <strong>English</strong> · <a href="README.fa.md">فارسی</a>
 </p>
 
-این پوشه یک اپ بومی **iOS (SwiftUI)** است که همان برنامه dropFile را درون خود آیفون اجرا می‌کند: آیفون میزبان می‌شود، یک اتاق مشترک می‌سازد (QR + کد اتاق + کد امنیتی ۶ رقمی) و **سایر دستگاه‌ها فقط با مرورگر** (آیفون دیگر، اندروید، ویندوز، مک، لینوکس) از طریق وای‌فای مشترک یا **هات‌اسپات شخصی آیفون** به اتاق وصل می‌شوند. متن و فایل در هر دو جهت رد و بدل می‌شود، پیش‌نمایش/دانلود/کپی دارد و رابط کاربری دو زبانه (فارسی/انگلیسی) و بدون زوم موبایل است.
+This folder contains a native **iOS (SwiftUI)** app that runs dropFile inside the iPhone itself: the iPhone becomes the host, creates a shared room (QR + room code + 6-digit security code), and **other devices join with just a browser** (another iPhone, Android, Windows, macOS, Linux) over shared Wi-Fi or the iPhone's **Personal Hotspot**. Text and files flow in both directions with preview, download and copy, and the UI is bilingual (English by default, Persian selectable) with dark theme by default and no mobile zoom.
 
-> **نکته مهم:** ساخت و نصب اپ iOS به macOS + Xcode (یا یک macOS ابری) نیاز دارد؛ روی ویندوز نمی‌توان اپ iOS را کامپایل یا امضا کرد. کد این پوشه آماده است، اما در این محیط ویندوزی با Xcode build نشده و روی آیفون واقعی تست نشده است؛ بخش [تست‌ها](#تستها) توضیح می‌دهد چه بخشی واقعاً کامپایل و اجرا شده است. اگر Xcode خطایی داد، پیام آن را بفرست تا سریع اصلاح شود.
-
----
-
-## چه چیزی ساخته شده است؟
-
-- **اپ `DropFileHost`** با SwiftUI + `WKWebView`:
-  - یک سرور HTTP/1.1 + WebSocket کامل با `Network.framework` درون اپ اجرا می‌شود (پورت ۳۰۰۰ و در صورت اشغال بودن ۳۰۰۱ تا ۳۰۱۱ و سپس پورت تصادفی).
-  - همان فایل‌های وب dropFile (`public/`) هنگام build داخل اپ کپی می‌شوند و از `http://127.0.0.1:3000/` سرو می‌شوند؛ بنابراین **خود آیفون هم همان رابط وب کامل dropFile را می‌بیند** و مستقیم روی صفحه `/send` (ساخت اتاق) باز می‌شود.
-  - سرور دقیقاً همان قرارداد سرور Node را پیاده می‌کند: `/api/health`، `/api/info`، ساخت اتاق، `/public`، `/pair` (با قفل ۵ تلاش و کد جدید)، `/text`، `/files` (multipart با آپلود جریانی روی دیسک)، `DELETE`، دانلود/پیش‌نمایش امن (HTML/SVG هرگز inline نمی‌شوند)، هدرهای امنیتی (CSP، nosniff، no-store و…) و پیام‌های خطای دوزبانه.
-  - لایه لحظه‌ای **Socket.IO (فقط روی transport وب‌سوکت)** پیاده شده و کلاینت وب هم در `public/js/core.js` روی `transports: ['websocket']` تنظیم شده تا هم با سرور Node و هم با سرور Swift کار کند. اسکریپت کلاینت Socket.IO به‌صورت محلی در `public/vendor/socket.io.min.js` قرار دارد (`index.html` آن را از `/vendor/socket.io.min.js` می‌خواند) تا اپ iOS نیازی به مسیر ویژه `/socket.io/socket.io.js` سرور Node نداشته باشد.
-  - صفحه روشن می‌ماند (`isIdleTimerDisabled`) و IP‌های شبکه هر ۳ ثانیه به‌روز می‌شوند (روشن/خاموش شدن وای‌فای یا هات‌اسپات).
-  - درخواست مجوز Local Network، تبلیغ سرویس Bonjour (`_dropfile._tcp`)، مجوز دوربین برای اسکن زنده QR روی خود میزبان، و باز کردن لینک‌های دانلود/پیش‌نمایش `target="_blank"` در Safari همان دستگاه.
-- **تست‌های هسته** (`ios/tests/`) که همان منطق مشترک را بدون UIKit اجرا می‌کنند.
-- **گردش‌کار build ابری** (`ios/ci/ios-unsigned-build.yml`) برای کسانی که مک ندارند.
-
-## استفاده از سورس LocalSend
-
-پوشه `localsend-main/` دست‌نخورده باقی مانده و به‌عنوان مرجع استفاده شد:
-
-- **تنظیمات پلتفرم iOS** از `localsend-main/app/ios/Runner/Info.plist` و entitlements: `NSLocalNetworkUsageDescription`، `NSBonjourServices`، `ITSAppUsesNonExemptEncryption = false`، `UIApplicationSupportsIndirectInputEvents` و الگوی محلی بودن اپ.
-- **ایده «Web Share»** از `localsend-main/packages/core/src/http/server/web.rs` و `app/lib/pages/web_share_page.dart`: گوشی یک سرور محلی اجرا می‌کند، QR/لینک می‌دهد و دستگاه‌های دیگر فقط با مرورگر فایل جابه‌جا می‌کنند.
-- **پورت پیش‌فرض ۳۰۰۰ با انتخاب پویا** مطابق لانچرها و `src/config.js` خود dropFile.
-
-خود اپ LocalSend روی Flutter + Rust (`flutter_rust_bridge`) است و پروتکل مخصوص خودش (LocalSend v2/v3) را دارد؛ چون dropFile به API و Socket.IO و رابط وب خودش نیاز دارد، به‌جای دست‌زدن به آن پروژه بزرگ (که build آن هم به Flutter + Rust + Xcode نیاز دارد)، اپ iOS مستقل و سبک SwiftUI نوشته شد که فقط با Xcode ساخته می‌شود و **هیچ وابستگی بیرونی (CocoaPods/SPM/Flutter/Rust) ندارد**.
+> **Important:** building and installing an iOS app requires macOS + Xcode (or a cloud Mac); Windows cannot compile or sign iOS apps. The project has been built successfully on the GitHub Actions macOS runner (`macos-15-intel`), which produces the unsigned `DropFileHost-unsigned.ipa` artifact (see [Tests and validation](#tests-and-validation)); it has been signed and run on a physical iPhone by the user with Sideloadly/AltStore. If Xcode reports anything, send the message and it will be fixed quickly.
 
 ---
 
-## پیش‌نیازها
+## What is built?
 
-- **مک با Xcode 15 یا جدیدتر** (macOS 13+). (یا مسیر ابری بدون مک در بخش بعد)
-- **آیفون با iOS 16 یا جدیدتر** و کابل USB (یا Pair over Wi-Fi در Xcode).
-- یک **Apple ID** برای امضای اپ (رایگان: اپ بعد از ۷ روز منقضی می‌شود؛ حساب Developer پولی: ۱ سال). برای نصب روی خود گوشی نیازی به App Store نیست.
-- هر دو دستگاه روی یک شبکه: **وای‌فای مشترک** یا **هات‌اسپات شخصی آیفون**.
+- **`DropFileHost` app** (SwiftUI + `WKWebView`):
+  - A full HTTP/1.1 + WebSocket server runs inside the app using `Network.framework` (port 3000, falling back to 3001–3011 and then a random port).
+  - The same dropFile web assets (`public/`) are copied into the app bundle at build time and served from `http://127.0.0.1:3000/`; the **iPhone itself shows the full dropFile web UI** and opens directly on `/send` (create room).
+  - The server implements the exact same contract as the Node server: `/api/health`, `/api/info`, room creation, `/public`, `/pair` (with 5-attempt lockout and new code), `/text`, `/files` (multipart with streaming disk uploads), `DELETE`, safe download/preview (HTML/SVG are never shown inline), security headers (CSP, nosniff, no-store, …) and bilingual error messages (English default, Persian on request).
+  - Realtime **Socket.IO (websocket transport only)** is implemented, and the web client in `public/js/core.js` uses `transports: ['websocket']`, so it works with both the Node server and the Swift server. The Socket.IO browser script is vendored at `public/vendor/socket.io.min.js` (`index.html` loads it from `/vendor/socket.io.min.js`), so the iOS app does not need the Node server's special `/socket.io/socket.io.js` route.
+  - The screen is kept awake (`isIdleTimerDisabled`) and network addresses are refreshed every 3 seconds (Wi-Fi or Personal Hotspot being turned on/off).
+  - Requests the Local Network permission, advertises Bonjour (`_dropfile._tcp`), asks for camera access for live QR scanning on the host device, and opens download/`target="_blank"` preview links in Safari on the same device.
+- **Core tests** (`ios/tests/`) that run the shared logic without UIKit.
+- **Cloud build workflow** (`.github/workflows/ios-unsigned-build.yml`, copy in `ios/ci/ios-unsigned-build.yml`) for people without a Mac.
 
-## ساخت و نصب با Xcode (روش اصلی)
+## Using the LocalSend source
 
-1. پروژه را باز کن:
+The `localsend-main/` folder is kept untouched and was used as a reference:
+
+- **iOS platform settings** from `localsend-main/app/ios/Runner/Info.plist` and entitlements: `NSLocalNetworkUsageDescription`, `NSBonjourServices`, `ITSAppUsesNonExemptEncryption = false`, `UIApplicationSupportsIndirectInputEvents` and the app's local-only design.
+- **The "Web Share" idea** from `localsend-main/packages/core/src/http/server/web.rs` and `app/lib/pages/web_share_page.dart`: the phone runs a local server, hands out a QR/link, and other devices exchange files using only a browser.
+- **Default port 3000 with dynamic fallback**, matching dropFile's launchers and `src/config.js`.
+
+The LocalSend app itself is built on Flutter + Rust (`flutter_rust_bridge`) and uses its own protocol (LocalSend v2/v3). Because dropFile needs its own API, Socket.IO and web UI, a lightweight standalone SwiftUI iOS app was written instead of modifying that large project (which would also need Flutter + Rust + Xcode to build). It builds with Xcode only and has **no external dependencies (no CocoaPods/SPM/Flutter/Rust)**.
+
+---
+
+## Requirements
+
+- **A Mac with Xcode 15 or newer** (macOS 13+), or the cloud path below without a Mac.
+- **An iPhone with iOS 16 or newer** and a USB cable (or Pair over Wi-Fi in Xcode).
+- An **Apple ID** to sign the app (free: the app expires after 7 days; paid Developer account: 1 year). No App Store needed to install on your own phone.
+- Both devices on the same network: **shared Wi-Fi** or the **iPhone's Personal Hotspot**.
+
+## Build and install with Xcode (main path)
+
+1. Open the project:
    ```bash
    open ios/DropFileHost/DropFileHost.xcodeproj
    ```
-2. در Xcode از نوار کنار، پروژه **DropFileHost** → target **DropFileHost** → تب **Signing & Capabilities**:
-   - تیک **Automatically manage signing** را بزن.
-   - **Team** را روی Apple ID خودت بگذار (Add Account… اگر نیست).
-   - **Bundle Identifier** را اگر لازم بود یکتا کن (پیش‌فرض `app.dropfile.host`؛ مثلاً `com.yourname.dropfile`).
-3. آیفون را با کابل وصل کن، روی گوشی Trust را بزن، و در Xcode بالای پنجره دستگاه **DropFileHost** را انتخاب کن (شبیه‌ساز هم کار می‌کند، ولی آیفون واقعی برای شبکه لازم است).
-4. دکمه **Run (⌘R)** را بزن. بار اول Xcode می‌سازد و روی گوشی نصب می‌کند (`Copy Web Assets` به‌صورت خودکار فایل‌های `public/` را داخل bundle کپی می‌کند).
-5. اگر iOS گفت Unverified Developer: **Settings → General → VPN & Device Management → Developer App** را باز کن و Trust بزن.
-6. بار اول اجرا: اجازه **Local Network** را بده (و اگر اسکن زنده QR روی خود آیفون می‌خواهی، اجازه Camera). اپ مستقیم صفحه «ساخت اتاق مشترک» dropFile را نشان می‌دهد.
+2. In Xcode's sidebar select the **DropFileHost** project → target **DropFileHost** → **Signing & Capabilities**:
+   - Enable **Automatically manage signing**.
+   - Set **Team** to your Apple ID (Add Account… if it is missing).
+   - If needed, make the **Bundle Identifier** unique (default `app.dropfile.host`; e.g. `com.yourname.dropfile`).
+3. Connect the iPhone with a cable, tap Trust on the phone, and select **DropFileHost** as the run destination at the top of the Xcode window (the simulator also works, but a real iPhone is needed for networking).
+4. Press **Run (⌘R)**. Xcode builds and installs the app on the phone (`Copy Web Assets` automatically copies `public/` into the bundle).
+5. If iOS says Unverified Developer: open **Settings → General → VPN & Device Management → Developer App** and tap Trust.
+6. On first launch allow **Local Network** (and Camera if you want live QR scanning on the host iPhone). The app opens directly on dropFile's "Create a shared room" page.
 
-## ساخت بدون مک (GitHub Actions + Sideloadly)
+## Build without a Mac (GitHub Actions + Sideloadly)
 
-اگر مک نداری:
+If you do not have a Mac:
 
-1. کل پروژه را در یک ریپازیتوری GitHub قرار بده و فایل `ios/ci/ios-unsigned-build.yml` را به `.github/workflows/ios-unsigned-build.yml` کپی کن.
-2. در تب **Actions** ریپو، ورک‌فلو **Build dropFile Host (unsigned iOS app)** را اجرا کن (workflow_dispatch). یک مک ابری رایگان آن را می‌سازد و فایل `DropFileHost-unsigned.ipa` را به‌عنوان artifact می‌دهد.
-3. فایل `.ipa` را دانلود کن و با **[Sideloadly](https://sideloadly.io/)** (نسخه ویندوز هم دارد) یا **AltStore** با Apple ID خودت روی آیفون نصب کن. (نسخه رایگان Apple ID = ۷ روز اعتبار؛ با حساب پولی ۱ سال.)
-4. یا همین پروژه را در Xcode روی یک مک اجاره‌ای/ابری (مثلاً Codemagic) باز و Run کن.
-
----
-
-## طرز استفاده
-
-### حالت ۱ — وای‌فای مشترک (ساده‌ترین)
-
-1. آیفون و دستگاه‌های دیگر را به یک وای‌فای وصل کن.
-2. اپ dropFile را باز کن؛ صفحه `/send` می‌آید. نام دستگاه را بنویس و **«ساخت اتاق و نمایش QR»** را بزن.
-3. QR، **کد اتاق** (۸ کاراکتری) و **کد امنیتی ۶ رقمی** روی صفحه آیفون می‌آید.
-4. دستگاه دیگر (اندروید/کامپیوتر/آیفون دیگر) با دوربینش QR را اسکن می‌کند یا آدرس `http://<IP-آیفون>:3000` را در مرورگر باز می‌کند → «پیوستن به اتاق» → کد امنیتی ۶ رقمی را وارد می‌کند.
-5. از این لحظه هر دو طرف می‌توانند متن و فایل بفرستند/دریافت کنند؛ پیش‌نمایش و دانلود هم برای هر دو باز است.
-
-### حالت ۲ — آیفون هات‌اسپات می‌دهد (بدون وای‌فای)
-
-1. در آیفون: **Settings → Personal Hotspot → Allow Others to Join** را روشن کن.
-2. اپ را باز کن؛ حداکثر تا ۳ ثانیه بعد IP هات‌اسپات (`172.20.10.1`) شناسایی می‌شود و QR با همان آدرس ساخته می‌شود.
-3. دستگاه دیگر به هات‌اسپات آیفون وصل شود، QR را اسکن کند یا `http://172.20.10.1:3000` را در مرورگرش باز کند.
-4. بقیه مراحل مثل حالت ۱ است.
-
-> نکته: اگر اپ را قبل از روشن‌کردن وای‌فای/هات‌اسپات باز کرده‌ای، چند ثانیه صبر کن یا اتاق را ببند و دوباره بساز تا QR آدرس درست شبکه را بگیرد. دکمه «لینک‌های دیگر شبکه» در صفحه انتظار همه آدرس‌های فعلی آیفون را نشان می‌دهد.
-
-### نکات مهم حین میزبانی
-
-- **اپ باید در پیش‌زمینه بماند و صفحه روشن باشد.** iOS اجازه اجرای سرور در پس‌زمینه را نمی‌دهد؛ اپ تا وقتی باز است از خوابیدن صفحه جلوگیری می‌کند (`isIdleTimerDisabled`). اگر اپ را ببندی یا گوشی را قفل کنی، سرور معلق می‌شود و مهمان‌ها قطع می‌شوند (پس از برگشت، مهمان‌ها صفحه را رفرش کنند).
-- **اسکن زنده QR در مرورگر مهمان‌ها** مثل نسخه Node فقط روی HTTPS/localhost ممکن است؛ روی HTTP معمولی مهمان از **دوربین اصلی گوشی** (اسکن QR) یا دکمه **«عکس گرفتن از QR»** استفاده کند. (روی خود آیفون میزبان چون صفحه از `127.0.0.1` باز می‌شود، اسکن زنده هم فعال است.)
-- **دانلود/پیش‌نمایش روی خود آیفون**: لینک‌های دانلود و `target="_blank"` در Safari همان دستگاه باز می‌شوند (`127.0.0.1:3000` در Safari هم در دسترس است) و در Files ذخیره می‌شوند. فایل‌های آپلودی از مهمان‌ها در sandbox اپ (`Application Support/dropFile/uploads`) ذخیره و با بستن اتاق یا اجرای بعدی پاک می‌شوند.
-- **بستن اتاق:** هر دو طرف با «پایان اتاق» می‌توانند اتاق را ببندند؛ فایل‌ها حذف و هر دو مطلع می‌شوند.
-- **امنیت** مثل نسخه Node است: کد اتاق ۸ کاراکتری غیرقابل‌حدس، کد امنیتی ۶ رقمی با قفل ۲ دقیقه‌ای پس از ۵ تلاش، توکن ۱۹۲ بیتی با ذخیره هش SHA-256، پیش‌نمایش امن (HTML/SVG فقط دانلود)، CSP/nosniff/no-store. مثل نسخه Node **رمزنگاری سرتاسری ندارد** و برای شبکه‌های مورد اعتماد ساخته شده است.
+1. Push the project to GitHub. The workflow is already included at `.github/workflows/ios-unsigned-build.yml` (copy in `ios/ci/ios-unsigned-build.yml`).
+2. In the repository's **Actions** tab, run the workflow **Build dropFile Host (unsigned iOS app)** (`workflow_dispatch`). A free cloud Mac builds it and uploads `DropFileHost-unsigned.ipa` as an artifact.
+   - The workflow uses `runs-on: macos-15-intel`; `macos-15` (arm64) can stay queued for a long time and get cancelled by GitHub.
+3. Download the `.ipa` and install it on your iPhone with **[Sideloadly](https://sideloadly.io/)** (available for Windows) or **AltStore**, signing with your own Apple ID. (Free Apple ID = 7-day validity; paid account = 1 year.)
+4. Alternatively open the project in Xcode on a rented/cloud Mac (e.g. Codemagic) and Run it.
 
 ---
 
-## ساختار پوشه
+## How to use
+
+### Mode 1 — shared Wi-Fi (simplest)
+
+1. Connect the iPhone and the other devices to the same Wi-Fi.
+2. Open the dropFile app; the `/send` page appears. Enter a device name and press **"Create room & show QR"**.
+3. The QR code, **room code** (8 characters) and **6-digit security code** appear on the iPhone.
+4. The other device (Android/computer/another iPhone) scans the QR with its camera or opens `http://<iPhone-IP>:3000` in a browser → "Join a room" → enters the 6-digit security code.
+5. From then on both sides can send/receive text and files, with preview and download available to both.
+
+### Mode 2 — the iPhone shares its Personal Hotspot (no Wi-Fi)
+
+1. On the iPhone: **Settings → Personal Hotspot → Allow Others to Join**.
+2. Open the app; within 3 seconds the hotspot IP (`172.20.10.1`) is detected and the QR is built with that address.
+3. The other device connects to the iPhone's hotspot, scans the QR, or opens `http://172.20.10.1:3000` in its browser.
+4. The rest is the same as Mode 1.
+
+> Note: if you opened the app before turning on Wi-Fi/hotspot, wait a few seconds or close and recreate the room so the QR picks up the right network address. The "Other network links" button on the waiting page lists all current addresses of the iPhone.
+
+### Important notes while hosting
+
+- **Keep the app in the foreground and the screen on.** iOS does not allow the server to run in the background; the app keeps the screen awake while open (`isIdleTimerDisabled`). If you leave the app or lock the phone, the server is suspended and guests disconnect (after returning, guests should refresh the page).
+- **Live QR scanning in guests' browsers** only works on HTTPS/localhost, like the Node version; on plain HTTP guests should use the **phone's main camera** (OS QR scanner) or the **"Take a photo of the QR"** button. (On the host iPhone itself the page is served from `127.0.0.1`, so live scanning is available too.)
+- **Downloads/previews on the iPhone itself**: download links and `target="_blank"` links open in Safari on the same device (`127.0.0.1:3000` is reachable in Safari as well) and are saved to Files. Files uploaded by guests are stored in the app sandbox (`Application Support/dropFile/uploads`) and deleted when the room closes or on the next launch.
+- **Closing the room:** either side can press "End room"; files are deleted and both sides are notified.
+- **Security** matches the Node version: unguessable 8-character room code, 6-digit security code locked for 2 minutes after 5 attempts, 192-bit tokens stored as SHA-256 hashes, safe previews (HTML/SVG download-only), CSP/nosniff/no-store. Like the Node version it has **no end-to-end encryption** and is meant for trusted networks.
+
+---
+
+## Folder structure
 
 ```text
 ios/
-├─ README.md                        همین راهنما
-├─ ci/ios-unsigned-build.yml        ورک‌فلو GitHub Actions برای ساخت .ipa بدون مک
-├─ tests/                           تست‌های هسته (Foundation-only)
-│  ├─ run-core-tests.sh             swiftc Core/*.swift tests/*.swift && اجرا
+├─ README.md                        This English guide
+├─ README.fa.md                     Persian guide
+├─ ci/ios-unsigned-build.yml        GitHub Actions workflow for building an .ipa without a Mac
+├─ tests/                           Core tests (Foundation-only)
+│  ├─ run-core-tests.sh             swiftc Core/*.swift tests/*.swift && run
 │  ├─ main.swift / support.swift
-│  ├─ test_basics.swift             هش‌ها، ابزارها، پیام‌ها، WebSocket/Socket.IO، multipart
-│  ├─ test_engine_room.swift        health/static/ساخت اتاق/احراز/قفل/سوکت/متن
-│  └─ test_engine_files.swift       آپلود دوطرفه/دانلود/پیش‌نمایش/بستن/انقضا/ضربان
+│  ├─ test_basics.swift             hashing, utils, messages, WebSocket/Socket.IO, multipart
+│  ├─ test_engine_room.swift        health/static/create room/auth/lockout/sockets/text
+│  └─ test_engine_files.swift       two-way upload/download/preview/close/expiry/heartbeat
 └─ DropFileHost/
-   ├─ DropFileHost.xcodeproj/        پروژه Xcode + shared scheme
+   ├─ DropFileHost.xcodeproj/        Xcode project + shared scheme
    └─ DropFileHost/
-      ├─ DropFileHostApp.swift       نقطه ورود SwiftUI
-      ├─ HostView.swift             نمای اصلی + overlay خطا/بارگذاری
-      ├─ HostController.swift       مدیریت چرخه عمر سرور، آدرس‌ها، صفحه روشن
-      ├─ WebView.swift              WKWebView + مسیر دانلود/تب جدید به Safari + مجوز دوربین
-      ├─ QRCodeGenerator.swift      تولید QR با CoreImage (data URL)
-      ├─ Info.plist                 مجوز Local Network/Bonjour/دوربین، ATS محلی
-      ├─ Assets.xcassets/           آیکون اپ و رنگ Accent
-      ├─ Core/                      منطق مشترک و قابل تست (فقط Foundation)
-      │  ├─ Util.swift              کد اتاق/توکن، SHA-256/SHA-1، پاک‌سازی نام، انواع فایل
-      │  ├─ Messages.swift          پیام‌های دوزبانه سرور (فارسی/انگلیسی)
-      │  ├─ Models.swift            مدل اتاق/شرکت‌کننده/آیتم
-      │  ├─ RoomStore.swift         مدل دوطرفه اتاق، جفت‌سازی، قفل، DTOها
-      │  ├─ HTTPTypes.swift         درخواست/پاسخ HTTP، هدرهای امنیتی
-      │  ├─ MultipartParser.swift   پارسر جریانی multipart (آپلود بزرگ بدون مصرف حافظه)
-      │  ├─ SocketIOProtocol.swift  فریم WebSocket + Engine.IO v4 / Socket.IO v5
-      │  └─ DropFileEngine.swift     مسیرهای API، سرو فایل‌های وب، رویدادهای لحظه‌ای
+      ├─ DropFileHostApp.swift       SwiftUI entry point
+      ├─ HostView.swift              Root view + loading/error overlay
+      ├─ HostController.swift        Server lifecycle, LAN addresses, screen-awake
+      ├─ WebView.swift               WKWebView + download/new-tab routing to Safari + camera permission
+      ├─ QRCodeGenerator.swift       QR generation with Core Image (data URL)
+      ├─ Info.plist                  Local Network/Bonjour/Camera permissions, local ATS
+      ├─ Assets.xcassets/            App icon and Accent color
+      ├─ Core/                       Shared, testable logic (Foundation only)
+      │  ├─ Util.swift               Room code/token, SHA-256/SHA-1, name sanitizing, file types
+      │  ├─ Messages.swift           Bilingual server messages (English/Persian)
+      │  ├─ Models.swift             Room/participant/item models
+      │  ├─ RoomStore.swift          Two-way room model, pairing, lockout, DTOs
+      │  ├─ HTTPTypes.swift          HTTP request/response, security headers
+      │  ├─ MultipartParser.swift    Streaming multipart parser (large uploads without buffering)
+      │  ├─ SocketIOProtocol.swift   WebSocket frames + Engine.IO v4 / Socket.IO v5
+      │  └─ DropFileEngine.swift     API routes, web asset serving, realtime events
       └─ Server/
-         ├─ HTTPServer.swift        سرور TCP/HTTP/WS با Network.framework
-         └─ NetworkInfo.swift       شناسایی IP‌های وای‌فای/هات‌اسپات با getifaddrs
+         ├─ HTTPServer.swift         TCP/HTTP/WS server with Network.framework
+         └─ NetworkInfo.swift        Wi-Fi/hotspot IP detection with getifaddrs
 ```
 
-### تفاوت‌های عمدی با نسخه Node
+### Intentional differences from the Node version
 
-- سرور فقط WebSocket را برای Socket.IO پشتیبانی می‌کند (بدون long-polling)؛ کلاینت وب در `public/js/core.js` با `transports: ['websocket']` وصل می‌شود که با نسخه Node هم سازگار است و تست‌های E2E آن پاس می‌شوند.
-- `public/` هنگام build توسط فاز **Copy Web Assets** از `../../public` داخل bundle کپی می‌شود؛ پس هر تغییری در رابط وب پروژه به‌طور خودکار در اپ iOS هم اعمال می‌شود (نیازی به کپی دستی نیست).
-- به‌جای `node server.js`، هسته سرور در Swift بازنویسی شده و پیام‌های خطا/نام‌های پیش‌فرض دقیقاً مطابق `src/messages.js` دوزبانه هستند.
+- The server supports only WebSocket for Socket.IO (no long-polling); the web client in `public/js/core.js` connects with `transports: ['websocket']`, which also works with the Node server and passes its E2E tests.
+- During build the **Copy Web Assets** phase copies `public/` (from `../../public`) into the bundle, so any change to the web UI of the project is automatically included in the iOS app (no manual copies).
+- Instead of `node server.js`, the server core is rewritten in Swift; error messages and default names are bilingual exactly like `src/messages.js` (English default, Persian on request). The hosted web UI also follows the web defaults: English UI and dark theme.
 
 ---
 
-## تست‌ها
+## Tests and validation
 
-روی مک/لینوکس (یا ویندوز با نصب Swift toolchain و Git Bash):
+On macOS/Linux (or Windows with a Swift toolchain and Git Bash):
 
 ```bash
 sh ios/tests/run-core-tests.sh
 ```
 
-این اسکریپت همه فایل‌های `Core/` را با فایل‌های `ios/tests/` کامپایل و اجرا می‌کند و همان سناریوهای `tests/api.test.js` را پوشش می‌دهد: هش‌ها، کد اتاق/کد امنیتی، پاک‌سازی نام فایل، تشخیص نوع فایل، پیام‌های دوزبانه، فریم WebSocket و بسته‌های Engine.IO/Socket.IO، پارسر multipart (شامل نام فارسی و خطاهای حجم/تعداد)، ساخت اتاق، احراز هویت، `NOT_PAIRED`، کد اشتباه/قفل/کد جدید، `ALREADY_PAIRED`، سوکت‌ها (snapshot، `room:paired`، `peer:presence`، `item:new`، `room:closed`)، ارسال متن و فایل در هر دو جهت، دانلود/پیش‌نمایش و رد HTML، بستن اتاق و حذف فایل‌ها، انقضای اتاق با Janitor و ضربان سوکت.
+The script compiles all `Core/` files with the files in `ios/tests/` and covers the same scenarios as `tests/api.test.js`: hashing, room/security codes, file-name sanitizing, file type detection, bilingual messages, WebSocket frames and Engine.IO/Socket.IO packets, the multipart parser (including Persian names and size/count errors), room creation, auth, `NOT_PAIRED`, wrong code/lockout/new code, `ALREADY_PAIRED`, sockets (`room:snapshot`, `room:paired`, `peer:presence`, `item:new`, `room:closed`), two-way text and file exchange, download/preview and HTML rejection, closing the room and deleting files, room expiry via the janitor and socket heartbeat.
 
-**وضعیت اعتبارسنجی در این تغییر:** کد `Core/` با کامپایلر Swift 6.4 (روی Linux از طریق اجراکننده آنلاین Paiza، چون نصب Swift روی این ویندوز عملی نشد) کامپایل و تست شد: **۲۲۶ بررسی پاس شد** (۱۰۹ بررسی پایه با جدول‌های کامل پیام‌ها/انواع فایل + ۷۷ بررسی موتور اتاق + ۴۰ بررسی فایل‌ها/چرخه عمر). در دو دسته موتور، برای جا شدن در محدودیت حجم/زمان اجراکننده آنلاین، جدول‌های سنگین `Messages`/`fileTypes` خلاصه شده بودند؛ نسخه کامل همان جدول‌ها در دسته پایه تست شد. فایل `Server/HTTPServer.swift` هم با استاب‌های `Network.framework` روی همان کامپایلر با موفقیت type-check شد (و یک باگ واقعی آن — `result.done` به‌جای `chunks.done` — همان‌جا پیدا و اصلاح شد). فایل‌های `WebView.swift`، `HostView.swift`، `HostController.swift`، `QRCodeGenerator.swift`، `NetworkInfo.swift` و `DropFileHostApp.swift` فقط به‌صورت دستی/ساختاری بازبینی شده‌اند و **هنوز با Xcode build نشده‌اند**. لطفاً اولین build را در Xcode انجام بده و هر خطای کامپایلر را بفرست تا سریع اصلاح شود.
+**Validation status:** the `Core/` code was compiled and tested with Swift 6.4: **226 checks pass** (109 basics with full message/file-type tables + 77 engine room + 40 engine files), and `HTTPServer.swift` was type-checked against Network.framework stubs. The complete app **built successfully on GitHub Actions** (`macos-15-intel`, Xcode 26 / iOS SDK) with `CODE_SIGNING_ALLOWED=NO`, producing the unsigned `DropFileHost-unsigned.ipa` artifact (all 28 `public/` files embedded). Running on a physical iPhone requires signing with an Apple ID as described above.
 
 ---
 
-## عیب‌یابی
+## Troubleshooting
 
-| مشکل | راه‌حل |
+| Problem | Solution |
 | --- | --- |
-| Xcode: «Signing for DropFileHost requires a development team» | در Signing & Capabilities یک Team (Apple ID) انتخاب کن و اگر لازم بود Bundle Identifier را یکتا کن. |
-| گوشی اپ را باز نمی‌کند / Untrusted Developer | Settings → General → VPN & Device Management → Developer App → Trust. |
-| مهمان‌ها صفحه را باز نمی‌کنند | مطمئن شو هر دو روی یک شبکه‌اند (یا مهمان به هات‌اسپات آیفون وصل است) و اجازه Local Network به اپ داده شده (Settings → Privacy & Security → Local Network). یک بار اپ را ببند و باز کن. |
-| در صفحه انتظار پیام «آدرس شبکه محلی پیدا نشد» | آیفون به وای‌فای/هات‌اسپات وصل نیست یا اجازه Local Network داده نشده؛ وصل شو، اتاق را ببند و دوباره بساز. |
-| اپ بعد از قفل‌کردن گوشی یا رفتن به پس‌زمینه قطع می‌شود | محدودیت iOS است؛ اپ را در پیش‌زمینه نگه دار (صفحه روشن می‌ماند). بعد از برگشت، مهمان‌ها صفحه را رفرش کنند. |
-| دکمه «باز کردن دوربین و اسکن QR» در مرورگر مهمان نیست | اسکن زنده در مرورگر فقط روی HTTPS/localhost است؛ مهمان از دوربین اصلی یا «عکس گرفتن از QR» استفاده کند. |
-| دانلود روی آیفون کار نمی‌کند | لینک دانلود باید در Safari باز شود (اپ این کار را خودکار انجام می‌دهد)؛ اگر Safari هم مشکل داشت، پیش‌نمایش را ببین. |
-| لینک `http://127.0.0.1:3000` در Safari باز نمی‌شود | یعنی سرور/اپ دیگر در حال اجرا نیست؛ اپ dropFile را دوباره باز کن. |
-| اپ بعد از ۷ روز باز نمی‌شود | با Apple ID رایگان، امضای اپ ۷ روزه است؛ در Xcode دوباره Run کن (یا حساب Developer پولی بگیر). |
+| Xcode: "Signing for DropFileHost requires a development team" | Choose a Team (Apple ID) in Signing & Capabilities and make the Bundle Identifier unique if needed. |
+| The phone does not open the app / Untrusted Developer | Settings → General → VPN & Device Management → Developer App → Trust. |
+| Guests cannot open the page | Make sure both devices are on the same network (or the guest is connected to the iPhone's hotspot) and the app has Local Network permission (Settings → Privacy & Security → Local Network). Close and reopen the app once. |
+| The waiting page says "No local network address found" | The iPhone is not connected to Wi-Fi/hotspot or Local Network permission is missing; connect, close the room and create it again. |
+| The app disconnects after locking the phone or going to the background | An iOS limitation; keep the app in the foreground (the screen stays awake). After returning, guests should refresh the page. |
+| The "Open camera and scan QR" button is missing in a guest's browser | Live scanning in the browser is only on HTTPS/localhost; the guest should use the main camera or "Take a photo of the QR". |
+| Downloads on the iPhone do not work | Download links must open in Safari (the app does this automatically); if Safari still fails, use Preview. |
+| `http://127.0.0.1:3000` does not open in Safari | The server/app is not running anymore; reopen the dropFile app. |
+| The app stops opening after 7 days | With a free Apple ID the signature is valid for 7 days; Run again from Xcode (or use a paid Developer account). |
 
 ---
 
-## محدودیت‌ها
+## Limitations
 
-- سرور فقط تا وقتی اپ **در پیش‌زمینه** است کار می‌کند (محدودیت iOS؛ LocalSend هم همین وضع را دارد).
-- فقط HTTP محلی (بدون TLS داخلی)؛ رمزنگاری سرتاسری ندارد و برای شبکه‌های مورد اعتماد است.
-- بدون وای‌فای یا هات‌اسپات، آیفون IP قابل‌دسترس برای مهمان‌ها نمی‌گیرد (شبکه سلولی کافی نیست).
-- اگر ظرفیت پورت‌های ۳۰۰۰–۳۰۱۱ پر باشد، پورت تصادفی انتخاب می‌شود ولی همه آدرس‌ها/QR با همان پورت ساخته می‌شوند.
-- APK/EXE و فایل‌های حجیم طبق همان محدودیت‌های نسخه Node (۲ گیگ هر فایل، ۱۰ فایل در هر ارسال، ۱۰۰۰ آیتم در اتاق) پشتیبانی می‌شوند؛ فضای ذخیره‌سازی در دسترس اپ باید کافی باشد.
-
----
-
-<a id="english"></a>
-## English (summary)
-
-`ios/DropFileHost` is a native **SwiftUI iOS app** that turns an iPhone into the dropFile host:
-
-- It embeds a small **HTTP/1.1 + WebSocket server** (Network.framework, port 3000 with automatic fallback) that implements the same REST API, security headers, bilingual error messages, upload limits and Socket.IO (websocket-only) realtime events as the Node server (`src/app.js` + `src/store.js`), and serves the dropFile web app (`public/`, copied into the bundle by the *Copy Web Assets* build phase).
-- The app shows the locally hosted UI in a `WKWebView` (starting at `/send`); the iPhone itself is the room host, and any other device joins from its browser over shared Wi-Fi or the iPhone's **Personal Hotspot** (`172.20.10.1`). The screen is kept awake while hosting; iOS suspends the server when the app goes to the background.
-- **Build:** open `ios/DropFileHost/DropFileHost.xcodeproj` in Xcode 15+, pick your team and a unique bundle id in *Signing & Capabilities*, then Run (⌘R) on an iPhone with iOS 16+. Without a Mac, copy `ios/ci/ios-unsigned-build.yml` into `.github/workflows/`, run the workflow on GitHub's macOS runner, download the unsigned `.ipa` artifact and install it with Sideloadly/AltStore (free Apple ID = 7-day expiry).
-- **LocalSend source usage:** `localsend-main/` is kept untouched as a reference. Its iOS platform settings (Local Network permission, Bonjour service, encryption flag, indirect input events) and its *Web Share* model (phone runs a local server, other devices use a browser via QR) inspired this app. The LocalSend Flutter + Rust code itself is not embedded, because dropFile needs its own protocol/web UI and a dependency-free Xcode project.
-- **Tests:** `sh ios/tests/run-core-tests.sh` compiles and runs the Foundation-only core (hashing, utils, messages, WebSocket/Socket.IO codec, multipart parser, full room/pairing/socket/file lifecycle). The core (226 checks: 109 basics + 77 engine room + 40 engine files) was compiled and tested with a Swift 6.4 toolchain through an online runner, and `HTTPServer.swift` was type-checked against Network.framework stubs (which caught a real bug, now fixed). The SwiftUI/WebKit/UIKit/NetworkInfo files have not yet been built in Xcode or run on a physical iPhone — please report any Xcode build error.
-- **Limitations:** foreground only, plain local HTTP (no E2E encryption), guest live camera scanning only on HTTPS/localhost (use the main camera or photo capture), free provisioning expires after 7 days.
+- The server only runs while the app is **in the foreground** (an iOS limitation; LocalSend has the same constraint).
+- Local HTTP only (no built-in TLS); no end-to-end encryption, meant for trusted networks.
+- Without Wi-Fi or Personal Hotspot the iPhone gets no reachable IP for guests (cellular is not enough).
+- If ports 3000–3011 are all taken, a random port is chosen, but every address/QR is still built with that port.
+- APK/EXE and large files follow the same Node limits (2 GB per file, 10 files per send, 1000 items per room); enough free storage must be available to the app.

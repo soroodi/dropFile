@@ -1,7 +1,8 @@
-// Bilingual (Persian / English) UI dictionary and helpers for dropFile.
-// Persian is the default and right-to-left; English is left-to-right. The
-// chosen language is stored in localStorage under `dropfile:lang` and applied
-// to <html lang dir>, static markup ([data-i18n]) and every view.
+// Bilingual (English / Persian) UI dictionary and helpers for dropFile.
+// English (left-to-right) is the default; Persian is right-to-left and only
+// used when the visitor picks it. The chosen language is stored in
+// localStorage under `dropfile:lang` and applied to <html lang dir>, static
+// markup ([data-i18n]) and every view.
 
 const STORAGE_KEY = 'dropfile:lang';
 const SUPPORTED = ['fa', 'en'];
@@ -19,20 +20,9 @@ function detectLang() {
     const stored = normalizeLang(localStorage.getItem(STORAGE_KEY));
     if (stored) return stored;
   } catch {
-    // Storage can be blocked (private mode); fall back to the browser language.
+    // Storage can be blocked (private mode); fall back to the default language.
   }
-  const list = [];
-  try {
-    if (Array.isArray(navigator.languages)) list.push(...navigator.languages);
-    if (navigator.language) list.push(navigator.language);
-  } catch {
-    // Ignore.
-  }
-  for (const item of list) {
-    const lang = normalizeLang(item);
-    if (lang) return lang;
-  }
-  return 'fa';
+  return 'en';
 }
 
 let current = detectLang();

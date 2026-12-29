@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-theme="light">
+<html lang="en" dir="ltr" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title data-i18n="meta.title">dropFile | انتقال سریع فایل و متن در شبکه محلی</title>
-  <meta name="description" content="dropFile فایل و متن را بدون اینترنت و فقط روی شبکه محلی بین آیفون، اندروید و کامپیوتر جابه‌جا می‌کند. یک دستگاه اتاق مشترک می‌سازد، دستگاه دیگر با QR و کد امنیتی ۶ رقمی وارد می‌شود و هر دو می‌توانند بفرستند و دریافت کنند." data-i18n-content="meta.description">
+  <title data-i18n="meta.title">dropFile | Fast local file &amp; text transfer</title>
+  <meta name="description" content="dropFile moves files and text without the internet, only over your local network, between iPhone, Android and computers. One device creates a shared room, the other joins with a QR code and a 6-digit security code, and then both can send and receive." data-i18n-content="meta.description">
   <meta name="theme-color" content="#f3f7fe" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#071221" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <a class="skip-link" href="#app" data-i18n="shell.skip">پرش به محتوای اصلی</a>
+  <a class="skip-link" href="#app" data-i18n="shell.skip">Skip to main content</a>
 
   <div class="page-backdrop" aria-hidden="true">
     <span class="glow glow-a"></span>
@@ -33,27 +33,27 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/" data-link aria-label="dropFile — صفحه اصلی" data-i18n-aria-label="shell.brandAria">
+      <a class="brand" href="/" data-link aria-label="dropFile — Home" data-i18n-aria-label="shell.brandAria">
         <img class="brand-logo" src="/icons/logo.svg" width="42" height="42" alt="">
         <span class="brand-text">
           <strong>dropFile</strong>
-          <small data-i18n="shell.brandSmall">انتقال در شبکه محلی</small>
+          <small data-i18n="shell.brandSmall">Local network transfer</small>
         </span>
       </a>
 
       <div class="topbar-actions">
-        <span class="net-pill" id="netPill" data-state="checking" title="وضعیت شبکه محلی" data-i18n-title="shell.netCheckingTitle">
+        <span class="net-pill" id="netPill" data-state="checking" title="Local network status" data-i18n-title="shell.netCheckingTitle">
           <span class="net-dot" aria-hidden="true"></span>
-          <span id="netPillText" data-i18n="shell.netChecking">در حال بررسی شبکه…</span>
+          <span id="netPillText" data-i18n="shell.netChecking">Checking network…</span>
         </span>
         <button class="btn btn-soft btn-sm install-btn" id="installBtn" type="button" hidden>
           <span class="icon" data-icon="download" aria-hidden="true"></span>
-          <span data-i18n="shell.install">نصب برنامه</span>
+          <span data-i18n="shell.install">Install app</span>
         </button>
-        <button class="icon-btn lang-btn" id="langToggle" type="button" aria-label="تغییر زبان به انگلیسی" title="Switch to English">
-          <span id="langToggleText">EN</span>
+        <button class="icon-btn lang-btn" id="langToggle" type="button" aria-label="تغییر زبان به فارسی" title="تغییر زبان به فارسی">
+          <span id="langToggleText">فا</span>
         </button>
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="تغییر حالت روشن و تاریک" title="تغییر حالت روشن و تاریک">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
           <span class="icon" id="themeToggleIcon" aria-hidden="true"></span>
         </button>
       </div>
@@ -63,7 +63,7 @@
   <main id="app" class="app" tabindex="-1">
     <div class="route-loading" role="status">
       <span class="spinner" aria-hidden="true"></span>
-      <span data-i18n="shell.loading">در حال بارگذاری…</span>
+      <span data-i18n="shell.loading">Loading…</span>
     </div>
   </main>
 
@@ -71,7 +71,7 @@
   <div id="modalRoot"></div>
 
   <noscript>
-    <div class="noscript" data-i18n="shell.noscript">برای استفاده از dropFile باید جاوااسکریپت مرورگر فعال باشد.</div>
+    <div class="noscript" data-i18n="shell.noscript">JavaScript must be enabled in your browser to use dropFile.</div>
   </noscript>
 
   <script src="/vendor/jsQR.js"></script>

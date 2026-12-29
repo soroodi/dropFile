@@ -1,7 +1,7 @@
 'use strict';
 
-// Server-side bilingual messages (Persian / English). API responses pick the
-// language from `?lang=`, the `X-Lang` header, or `Accept-Language`; Persian is
+// Server-side bilingual messages (English / Persian). API responses pick the
+// language from `?lang=`, the `X-Lang` header, or `Accept-Language`; English is
 // the default when none of them is present.
 
 const MESSAGES = {
@@ -126,9 +126,9 @@ function langFromAcceptLanguage(header) {
   return null;
 }
 
-/** Picks the response language for an Express request (defaults to Persian). */
+/** Picks the response language for an Express request (defaults to English). */
 function resolveLang(req) {
-  if (!req) return 'fa';
+  if (!req) return 'en';
   const queryLang = req.query ? normalizeLang(req.query.lang) : null;
   if (queryLang) return queryLang;
   if (typeof req.get === 'function') {
@@ -137,7 +137,7 @@ function resolveLang(req) {
     const accept = langFromAcceptLanguage(req.get('accept-language'));
     if (accept) return accept;
   }
-  return 'fa';
+  return 'en';
 }
 
 function formatNum(lang, value) {
@@ -175,9 +175,9 @@ function t(lang, key, params = {}) {
   });
 }
 
-/** Language for terminal output: DROPFILE_LANG / LANG / LC_ALL, else Persian. */
+/** Language for terminal output: DROPFILE_LANG / LANG / LC_ALL, else English. */
 function consoleLang(env = process.env) {
-  return normalizeLang(env.DROPFILE_LANG) || normalizeLang(env.LC_ALL) || normalizeLang(env.LANG) || 'fa';
+  return normalizeLang(env.DROPFILE_LANG) || normalizeLang(env.LC_ALL) || normalizeLang(env.LANG) || 'en';
 }
 
 module.exports = { MESSAGES, normalizeLang, langFromAcceptLanguage, resolveLang, formatNum, formatLimit, t, consoleLang };

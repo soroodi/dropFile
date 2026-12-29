@@ -2,44 +2,24 @@
   var root = document.documentElement;
 
   // Theme (before first paint, so there is no flash of the wrong theme).
+  // Dark is the default; light is only used when the visitor picks it.
   try {
     var stored = localStorage.getItem('dropfile:theme');
-    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var theme = stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+    var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
     root.setAttribute('data-theme', theme);
   } catch (_error) {
-    root.setAttribute('data-theme', 'light');
+    root.setAttribute('data-theme', 'dark');
   }
 
-  // Language + direction (Persian RTL / English LTR), before first paint.
-  var lang = null;
+  // Language + direction: English (LTR) is the default; Persian (RTL) is only
+  // used when it has been explicitly selected and saved.
+  var lang = 'en';
   try {
     var savedLang = localStorage.getItem('dropfile:lang');
     if (savedLang === 'fa' || savedLang === 'en') lang = savedLang;
   } catch (_error) {
-    // Storage may be blocked; fall through to the browser language.
+    // Storage may be blocked; keep the English default.
   }
-  if (!lang) {
-    var languages = [];
-    try {
-      if (navigator.languages && navigator.languages.length) languages = Array.prototype.slice.call(navigator.languages);
-      if (navigator.language) languages.push(navigator.language);
-    } catch (_error) {
-      // Ignore.
-    }
-    for (var i = 0; i < languages.length; i += 1) {
-      var tag = String(languages[i] || '').toLowerCase();
-      if (tag === 'fa' || tag.indexOf('fa-') === 0) {
-        lang = 'fa';
-        break;
-      }
-      if (tag === 'en' || tag.indexOf('en-') === 0) {
-        lang = 'en';
-        break;
-      }
-    }
-  }
-  if (!lang) lang = 'fa';
   root.setAttribute('lang', lang);
   root.setAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
 

@@ -2,7 +2,7 @@
    still loads if the connection briefly drops). It NEVER touches /api/ or
    /socket.io/ responses: transfers, uploads and downloads always go straight
    to the local server. Bump CACHE_VERSION when shell assets change. */
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = `dropfile-shell-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -104,7 +104,7 @@ self.addEventListener('fetch', (event) => {
           const cache = await caches.open(CACHE_NAME);
           const cached = (await cache.match('/index.html')) || (await cache.match('/'));
           if (cached) return cached;
-          return new Response('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>dropFile</title><body style="font-family:Tahoma;padding:2rem;text-align:center">برنامه میزبان در دسترس نیست. اتصال شبکه را بررسی کن و دوباره تلاش کن.<br><span lang="en" dir="ltr">The host app is not reachable. Check your network connection and try again.</span></body></html>', {
+          return new Response('<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>dropFile</title><body style="font-family:Tahoma;padding:2rem;text-align:center">The host app is not reachable. Check your network connection and try again.<br><span lang="fa" dir="rtl">برنامه میزبان در دسترس نیست. اتصال شبکه را بررسی کن و دوباره تلاش کن.</span></body></html>', {
             status: 503,
             headers: { 'Content-Type': 'text/html; charset=utf-8' }
           });
