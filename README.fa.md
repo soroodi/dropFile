@@ -35,12 +35,22 @@
 - **واکنش‌گرا (موبایل‌اول) و بدون زوم روی گوشی:** چیدمان برای گوشی، تبلت و دسکتاپ بهینه شده و زوم صفحه (pinch و double-tap zoom) روی گوشی غیرفعال است تا چیدمان واکنش‌گرا به‌هم نریزد. **تم تاریک پیش‌فرض است** و تم روشن از دکمه تم (`dropfile:theme`) در دسترس است.
 - **اتاق دوطرفه و امن:** اتاق با کد ۸ کاراکتری غیرقابل‌حدس ساخته می‌شود و پیوستن دستگاه دوم فقط با کد امنیتی ۶ رقمیِ روی صفحه سازنده اتاق تأیید می‌شود. تا وقتی دستگاه دوم وارد نشده، امکان ارسال یا دریافت وجود ندارد.
 
+<p align="center"><strong>دسکتاپ</strong></p>
 <p align="center">
-  <img src="docs/screenshots/home-dark.webp" width="49%" alt="صفحه اصلی dropFile — تم تاریک پیش‌فرض" />
-  <img src="docs/screenshots/host-waiting.webp" width="49%" alt="صفحه انتظار سازنده اتاق با QR و کد امنیتی" />
+  <img src="docs/screenshots/desktop-home-fa.webp" width="49%" alt="صفحه اصلی dropFile در دسکتاپ — تم تاریک پیش‌فرض" />
+  <img src="docs/screenshots/desktop-room-fa.webp" width="49%" alt="اتاق مشترک در دسکتاپ: ارسال و دریافت متن و فایل" />
 </p>
+
+<p align="center"><strong>موبایل</strong></p>
 <p align="center">
-  <img src="docs/screenshots/room-desktop.webp" width="72%" alt="اتاق مشترک در دسکتاپ: ارسال و دریافت متن و فایل" />
+  <img src="docs/screenshots/mobile-waiting-fa.webp" width="24%" alt="صفحه انتظار موبایل با QR، لینک اتاق و کد امنیتی ۶ رقمی" />
+  <img src="docs/screenshots/mobile-room-fa.webp" width="24%" alt="اتاق مشترک روی موبایل" />
+</p>
+
+<p align="center"><strong>Android TV</strong></p>
+<p align="center">
+  <img src="docs/screenshots/tv-waiting-fa.webp" width="49%" alt="صفحه انتظار Android TV — چیدمان افقی ۱۰ فوتی با حلقه فوکوس روی کپی لینک" />
+  <img src="docs/screenshots/tv-room-fa.webp" width="49%" alt="اتاق مشترک Android TV — حلقه فوکوس روی کپی متن" />
 </p>
 
 ---
@@ -294,7 +304,7 @@ dropFile/
 ├─ tests/
 │  ├─ api.test.js             تست‌های API و Socket.IO
 │  └─ e2e.js                  تست سرتاسری مرورگری
-├─ docs/screenshots/          تصاویر README (نمای دسکتاپ)
+├─ docs/screenshots/          تصاویر README (نماهای دسکتاپ، موبایل و Android TV)
 ├─ ios/                       اپ میزبان iOS (SwiftUI) + تست‌های هسته + README
 │  ├─ DropFileHost/            پروژه Xcode، سرور Swift و منطق Core
 │  ├─ tests/                  تست‌های هسته Swift (Foundation-only)

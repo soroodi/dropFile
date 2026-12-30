@@ -35,9 +35,22 @@
 - **Responsive (mobile-first) with zoom disabled on phones:** the layout is tuned for phones, tablets and desktops, and page zoom (pinch and double-tap) is disabled on phones so the responsive layout cannot break. The **dark theme is the default**; a light theme is available from the theme button (`dropfile:theme`).
 - **Two-way, secure room:** the room uses an unguessable 8-character code and the second device can only join with the 6-digit security code shown on the room creator's screen. Until the second device joins, nothing can be sent or received.
 
+<p align="center"><strong>Desktop</strong></p>
 <p align="center">
-  <img src="docs/screenshots/home-en.webp" width="49%" alt="dropFile home page — English, default dark theme" />
-  <img src="docs/screenshots/room-desktop-en.webp" width="49%" alt="Shared room in English — desktop (items first, then file upload, then text)" />
+  <img src="docs/screenshots/desktop-home-en.webp" width="49%" alt="dropFile desktop home page — English, default dark theme" />
+  <img src="docs/screenshots/desktop-room-en.webp" width="49%" alt="Shared room on desktop — English (items first, then file upload, then text)" />
+</p>
+
+<p align="center"><strong>Mobile</strong></p>
+<p align="center">
+  <img src="docs/screenshots/mobile-waiting-en.webp" width="24%" alt="dropFile mobile waiting page with QR code, room link and 6-digit security code" />
+  <img src="docs/screenshots/mobile-room-en.webp" width="24%" alt="Shared room on a phone — English" />
+</p>
+
+<p align="center"><strong>Android TV</strong></p>
+<p align="center">
+  <img src="docs/screenshots/tv-waiting-en.webp" width="49%" alt="dropFile Android TV waiting page — landscape 10-foot layout with remote focus ring on Copy link" />
+  <img src="docs/screenshots/tv-room-en.webp" width="49%" alt="dropFile Android TV shared room — remote focus ring on Copy text" />
 </p>
 
 ---
@@ -309,7 +322,7 @@ dropFile/
 ├─ tests/
 │  ├─ api.test.js             API and Socket.IO tests
 │  └─ e2e.js                  Browser end-to-end test
-├─ docs/screenshots/          README images (desktop views)
+├─ docs/screenshots/          README images (desktop, mobile and Android TV views)
 ├─ ios/                       iOS host app (SwiftUI) + core tests + README
 │  ├─ DropFileHost/            Xcode project, Swift server and Core logic
 │  ├─ tests/                  Foundation-only Swift core tests
