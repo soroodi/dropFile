@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Wireless file &amp; text transfer between iPhone, Android and computers — local network only; no internet, no account, no app install.</strong>
+  <strong>Wireless file &amp; text transfer on Linux, macOS, Windows, Android, Android TV and iOS — local network only; no internet, no account, no app install needed for guests.</strong>
 </p>
 
 <p align="center">
@@ -26,8 +26,9 @@
 
 ## Introduction
 
-**dropFile** is a small local web app. Run it on one computer (Windows, macOS or Linux) and one device **creates a shared room**, showing a **QR code** and a **6-digit security code**. The other device scans the QR with its phone camera (or opens the link), enters the security code, and from that moment **both devices can send and receive**: text, photos, videos, audio, PDFs and any other file are exchanged in seconds and both see the same shared room list.
+**dropFile** is a small local web app. Run it on one computer (Windows, macOS or Linux) — or use the optional native host app on an Android phone, Android TV device or iPhone — and one device **creates a shared room**, showing a **QR code** and a **6-digit security code**. The other device scans the QR with its phone camera (or opens the link), enters the security code, and from that moment **both devices can send and receive**: text, photos, videos, audio, PDFs and any other file are exchanged in seconds and both see the same shared room list.
 
+- **Works on Linux, macOS, Windows, Android, Android TV and iOS:** host from a desktop with the ready-made launchers (or Node.js), or from an Android phone, Android TV device or iPhone with the optional native host apps; every other device joins with just a browser and needs no app install.
 - **No cloud, no internet:** data only travels between the devices on the same local network (Wi-Fi, phone hotspot or cable).
 - **Nothing to install on the phone:** iPhone, Android and computers only need a browser; the app can also be installed as a PWA.
 - **Bilingual — English & Persian:** the full UI is available in English (left-to-right, the default) and Persian (right-to-left). The small language button in the top bar switches between them; the choice is stored in `localStorage` (`dropfile:lang`) and switching re-renders every page, error message and even an active room without losing the session.
@@ -88,6 +89,17 @@ Normal single-finger scrolling, text selection and input focus keep working.
 
 ---
 
+## Downloads (GitHub Releases)
+
+The installable builds and source archives are published on the [Releases](https://github.com/soroodi/dropFile/releases) page:
+
+- **Android phone/tablet:** `DropFileHost-android-debug.apk` (debug-signed, installs directly; Android 8.0+).
+- **Android TV:** `DropFileHost-androidtv-debug.apk` (separate package `app.dropfile.host.tv`, launcher name **dropFile TV**, remote-only friendly).
+- **iOS:** `DropFileHost-unsigned.ipa` — unsigned, because Apple requires every installable iOS app to be signed with an Apple ID/developer certificate. Sign it with [Sideloadly](https://sideloadly.io/) or AltStore using your Apple ID, or build/run it from Xcode; a free Apple ID expires after 7 days.
+- **Source code:** `Source code (zip)` and `Source code (tar.gz)` are attached automatically to every release, and the full source is in this repository.
+
+---
+
 ## Quick start
 
 ### Requirements
@@ -138,7 +150,7 @@ When the server starts it prints the local network addresses, marking the recomm
 If you do not want to use Windows, macOS or Linux as the host, the native **dropFile Host** app in [`ios/`](ios/README.md) runs the same dropFile server and web UI inside an iPhone (iOS 16+):
 
 - The iPhone creates the room and shows the QR code and security code; other devices simply open the link in a browser on the same Wi-Fi or on the iPhone's **Personal Hotspot** (`172.20.10.1:3000`).
-- The app is built with Xcode 15+ on a Mac; without a Mac, a ready workflow in `ios/ci/ios-unsigned-build.yml` (GitHub Actions macOS runner) builds an unsigned `.ipa` for Sideloadly/AltStore — or for LiveContainer when a free Apple ID's three sideload slots are already full (see [ios/README.md](ios/README.md#if-the-free-apple-id-3-app-limit-is-full-livecontainer)).
+- The app is built with Xcode 15+ on a Mac; without a Mac, the unsigned `DropFileHost-unsigned.ipa` is published on the [Releases](https://github.com/soroodi/dropFile/releases) page (and built by the workflow in `ios/ci/ios-unsigned-build.yml`) for Sideloadly/AltStore — or for LiveContainer when a free Apple ID's three sideload slots are already full (see [ios/README.md](ios/README.md#if-the-free-apple-id-3-app-limit-is-full-livecontainer)).
 - iOS limitation: the server only runs while the app is in the foreground (the app keeps the screen awake while open), and like the Node version it uses plain local HTTP without end-to-end encryption.
 - Full details, architecture, LocalSend source usage, tests and troubleshooting are in [ios/README.md](ios/README.md).
 
@@ -146,8 +158,8 @@ If you do not want to use Windows, macOS or Linux as the host, the native **drop
 
 If you have an Android phone or an Android TV device, the native **dropFile Host** app in [`android/`](android/README.md) runs the same dropFile server and web UI inside it (Android 8.0+):
 
-- **Install the ready phone APK:** copy [`DropFileHost-android-debug.apk`](DropFileHost-android-debug.apk) from the repository root to the phone and tap it (allow "Install unknown apps" when asked), or run `adb install -r DropFileHost-android-debug.apk`. The APK is debug signed and needs no Android Studio. You can also download it from the **Build dropFile Host (Android APK)** workflow artifact `DropFileHost-android-debug-apk` in the Actions tab.
-- **Android TV edition:** copy [`DropFileHost-androidtv-debug.apk`](DropFileHost-androidtv-debug.apk) to the TV or TV box and install it (or run `adb install -r DropFileHost-androidtv-debug.apk`). It installs as a separate app (`app.dropfile.host.tv`, launcher name **dropFile TV**) alongside the phone app, appears on the Android TV / Google TV home screen with a banner, and opens in landscape with a 10-foot layout. Everything works with the remote alone: the arrow keys move the focus ring and the center/OK key activates the focused control, including **Copy link**, **Copy code** (the 6-digit security code) and the **Copy text** button of a received message. It is also available as the workflow artifact `DropFileHost-androidtv-debug-apk`.
+- **Install the ready phone APK:** download [`DropFileHost-android-debug.apk`](DropFileHost-android-debug.apk) from the repository root or the [Releases](https://github.com/soroodi/dropFile/releases) page, copy it to the phone and tap it (allow "Install unknown apps" when asked), or run `adb install -r DropFileHost-android-debug.apk`. The APK is debug signed and needs no Android Studio. You can also download it from the **Build dropFile Host (Android APK)** workflow artifact `DropFileHost-android-debug-apk` in the Actions tab.
+- **Android TV edition:** download [`DropFileHost-androidtv-debug.apk`](DropFileHost-androidtv-debug.apk) from the repository root or the [Releases](https://github.com/soroodi/dropFile/releases) page, copy it to the TV or TV box and install it (or run `adb install -r DropFileHost-androidtv-debug.apk`). It installs as a separate app (`app.dropfile.host.tv`, launcher name **dropFile TV**) alongside the phone app, appears on the Android TV / Google TV home screen with a banner, and opens in landscape with a 10-foot layout. Everything works with the remote alone: the arrow keys move the focus ring and the center/OK key activates the focused control, including **Copy link**, **Copy code** (the 6-digit security code) and the **Copy text** button of a received message. It is also available as the workflow artifact `DropFileHost-androidtv-debug-apk`.
 - The Android device creates the room and shows the QR code and security code; other devices simply open the link in a browser on the same Wi-Fi or on the phone's **hotspot** (usually `192.168.43.x:3000`).
 - Hosting runs in a foreground service (`dataSync`) with an ongoing notification and a **"Stop hosting"** action, so it keeps running while the app is in the background (press Home or switch apps; on some phones, e.g. MIUI, swiping dropFile away from Recents closes it). On Android 15+ this service type is limited to 6 hours per 24 hours; for long sessions keep the app open (the screen stays awake while hosting).
 - The server core and HTTP/WebSocket layers are Kotlin; the repo's GitHub Actions workflow (`.github/workflows/android-debug-build.yml`, copy in `android/ci/android-debug-build.yml`) runs the JVM unit tests and builds both debug APKs (phone and TV).

@@ -55,13 +55,13 @@
 
 ### گوشی / تبلت
 
-1. فایل [`DropFileHost-android-debug.apk`](../DropFileHost-android-debug.apk) را از ریشه مخزن یا از تب **Actions**: ورک‌فلوی **Build dropFile Host (Android APK)** ← artifact با نام `DropFileHost-android-debug-apk` دانلود کنید.
+1. فایل [`DropFileHost-android-debug.apk`](../DropFileHost-android-debug.apk) را از ریشه مخزن یا صفحه [Releases](https://github.com/soroodi/dropFile/releases) (یا از تب **Actions**: ورک‌فلوی **Build dropFile Host (Android APK)** ← artifact با نام `DropFileHost-android-debug-apk`) دانلود کنید.
 2. APK را به گوشی منتقل کنید (USB، گوگل‌درایو، تلگرام و …) و روی آن بزنید. اگر اندروید پرسید، برای همان فایل‌منیجر/مرورگر **«Install unknown apps»** را مجاز کنید.
 3. یا با USB Debugging فعال: `adb install -r DropFileHost-android-debug.apk`.
 
 ### Android TV
 
-1. فایل [`DropFileHost-androidtv-debug.apk`](../DropFileHost-androidtv-debug.apk) را از ریشه مخزن (یا artifact با نام `DropFileHost-androidtv-debug-apk` از همان ورک‌فلو) دانلود کنید.
+1. فایل [`DropFileHost-androidtv-debug.apk`](../DropFileHost-androidtv-debug.apk) را از ریشه مخزن یا صفحه [Releases](https://github.com/soroodi/dropFile/releases) (یا artifact با نام `DropFileHost-androidtv-debug-apk` از همان ورک‌فلو) دانلود کنید.
 2. آن را با فایل‌منیجر یا اپ Downloader به تلویزیون/باکس منتقل و نصب کنید؛ اگر پرسید **«Install unknown apps»** را برای همان اپ مجاز کنید. با فعال بودن ADB شبکه می‌توانید `adb connect <tv-ip>:5555` و سپس `adb install -r DropFileHost-androidtv-debug.apk` را هم اجرا کنید.
 3. اپ **dropFile TV** با بنر خودش در لانچر Android TV / Google TV (یا Settings → Apps) ظاهر می‌شود. این اپ جدا از نسخه گوشی است، پس هر دو می‌توانند با هم نصب بمانند.
 

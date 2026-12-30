@@ -55,13 +55,13 @@ The LocalSend app itself is built on Flutter + Rust and uses its own protocol (L
 
 ### Phone / tablet
 
-1. Download [`DropFileHost-android-debug.apk`](../DropFileHost-android-debug.apk) (repository root), or from the **Actions** tab: workflow **Build dropFile Host (Android APK)** → artifact `DropFileHost-android-debug-apk`.
+1. Download [`DropFileHost-android-debug.apk`](../DropFileHost-android-debug.apk) (repository root or the [Releases](https://github.com/soroodi/dropFile/releases) page), or from the **Actions** tab: workflow **Build dropFile Host (Android APK)** → artifact `DropFileHost-android-debug-apk`.
 2. Copy the APK to the phone (USB, Google Drive, Telegram, …) and tap it. If Android asks, allow **"Install unknown apps"** for the file manager/browser you opened it with.
 3. Alternatively, with USB debugging enabled: `adb install -r DropFileHost-android-debug.apk`.
 
 ### Android TV
 
-1. Download [`DropFileHost-androidtv-debug.apk`](../DropFileHost-androidtv-debug.apk) (repository root) or artifact `DropFileHost-androidtv-debug-apk` from the same workflow.
+1. Download [`DropFileHost-androidtv-debug.apk`](../DropFileHost-androidtv-debug.apk) (repository root or the [Releases](https://github.com/soroodi/dropFile/releases) page) or artifact `DropFileHost-androidtv-debug-apk` from the same workflow.
 2. Copy it to the TV/box with a file manager or Downloader app and install it; allow **"Install unknown apps"** for that app when asked. With network ADB enabled you can also run `adb connect <tv-ip>:5555` and `adb install -r DropFileHost-androidtv-debug.apk`.
 3. **dropFile TV** appears in the Android TV / Google TV launcher with its banner (or in Settings → Apps). It is a separate app from the phone build, so both can stay installed.
 

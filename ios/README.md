@@ -6,7 +6,7 @@
 
 This folder contains a native **iOS (SwiftUI)** app that runs dropFile inside the iPhone itself: the iPhone becomes the host, creates a shared room (QR + room code + 6-digit security code), and **other devices join with just a browser** (another iPhone, Android, Windows, macOS, Linux) over shared Wi-Fi or the iPhone's **Personal Hotspot**. Text and files flow in both directions with preview, download and copy, and the UI is bilingual (English by default, Persian selectable) with dark theme by default and no mobile zoom.
 
-> **Important:** building and installing an iOS app requires macOS + Xcode (or a cloud Mac); Windows cannot compile or sign iOS apps. The project has been built successfully on the GitHub Actions macOS runner (`macos-15-intel`), which produces the unsigned `DropFileHost-unsigned.ipa` artifact (see [Tests and validation](#tests-and-validation)); it has been signed and run on a physical iPhone by the user with Sideloadly/AltStore. If Xcode reports anything, send the message and it will be fixed quickly.
+> **Important:** building and installing an iOS app requires macOS + Xcode (or a cloud Mac); Windows cannot compile or sign iOS apps. The project has been built successfully on the GitHub Actions macOS runner (`macos-15-intel`), which produces the unsigned `DropFileHost-unsigned.ipa` (published on the repository's [Releases](https://github.com/soroodi/dropFile/releases) page and as a workflow artifact; see [Tests and validation](#tests-and-validation)); it has been signed and run on a physical iPhone by the user with Sideloadly/AltStore. If Xcode reports anything, send the message and it will be fixed quickly.
 
 ---
 
@@ -61,7 +61,7 @@ The LocalSend app itself is built on Flutter + Rust (`flutter_rust_bridge`) and 
 If you do not have a Mac:
 
 1. Push the project to GitHub. The workflow is already included at `.github/workflows/ios-unsigned-build.yml` (copy in `ios/ci/ios-unsigned-build.yml`).
-2. In the repository's **Actions** tab, run the workflow **Build dropFile Host (unsigned iOS app)** (`workflow_dispatch`). A free cloud Mac builds it and uploads `DropFileHost-unsigned.ipa` as an artifact.
+2. Download `DropFileHost-unsigned.ipa` from the repository's [Releases](https://github.com/soroodi/dropFile/releases) page, or in the **Actions** tab run the workflow **Build dropFile Host (unsigned iOS app)** (`workflow_dispatch`); a free cloud Mac builds it and uploads `DropFileHost-unsigned.ipa` as an artifact.
    - The workflow uses `runs-on: macos-15-intel`; `macos-15` (arm64) can stay queued for a long time and get cancelled by GitHub.
 3. Download the `.ipa` and install it on your iPhone with **[Sideloadly](https://sideloadly.io/)** (available for Windows) or **AltStore**, signing with your own Apple ID. (Free Apple ID = 7-day validity; paid account = 1 year.) With a **free Apple ID** Apple allows at most **3 sideloaded apps installed at once per device** (and 10 new App IDs per 7 days), so if sideloading fails with `0xE8008021` / "maximum number of installed apps using a free developer profile", delete another sideloaded app first (see Troubleshooting).
 4. Alternatively open the project in Xcode on a rented/cloud Mac (e.g. Codemagic) and Run it.
@@ -175,7 +175,7 @@ sh ios/tests/run-core-tests.sh
 
 The script compiles all `Core/` files with the files in `ios/tests/` and covers the same scenarios as `tests/api.test.js`: hashing, room/security codes, file-name sanitizing, file type detection, bilingual messages, WebSocket frames and Engine.IO/Socket.IO packets, the multipart parser (including Persian names and size/count errors), room creation, auth, `NOT_PAIRED`, wrong code/lockout/new code, `ALREADY_PAIRED`, sockets (`room:snapshot`, `room:paired`, `peer:presence`, `item:new`, `room:closed`), two-way text and file exchange, download/preview and HTML rejection, closing the room and deleting files, room expiry via the janitor and socket heartbeat.
 
-**Validation status:** the `Core/` code was compiled and tested with Swift 6.4: **226 checks pass** (109 basics with full message/file-type tables + 77 engine room + 40 engine files), and `HTTPServer.swift` was type-checked against Network.framework stubs. The complete app **built successfully on GitHub Actions** (`macos-15-intel`, Xcode 26 / iOS SDK) with `CODE_SIGNING_ALLOWED=NO`, producing the unsigned `DropFileHost-unsigned.ipa` artifact (all 28 `public/` files embedded). Running on a physical iPhone requires signing with an Apple ID as described above.
+**Validation status:** the `Core/` code was compiled and tested with Swift 6.4: **226 checks pass** (109 basics with full message/file-type tables + 77 engine room + 40 engine files), and `HTTPServer.swift` was type-checked against Network.framework stubs. The complete app **built successfully on GitHub Actions** (`macos-15-intel`, Xcode 26 / iOS SDK) with `CODE_SIGNING_ALLOWED=NO`, producing the unsigned `DropFileHost-unsigned.ipa` artifact (all 29 `public/` files embedded). Running on a physical iPhone requires signing with an Apple ID as described above.
 
 ---
 

@@ -6,7 +6,7 @@
 
 این پوشه یک اپ بومی **iOS (SwiftUI)** است که همان برنامه dropFile را درون خود آیفون اجرا می‌کند: آیفون میزبان می‌شود، یک اتاق مشترک می‌سازد (QR + کد اتاق + کد امنیتی ۶ رقمی) و **سایر دستگاه‌ها فقط با مرورگر** (آیفون دیگر، اندروید، ویندوز، مک، لینوکس) از طریق وای‌فای مشترک یا **هات‌اسپات شخصی آیفون** به اتاق وصل می‌شوند. متن و فایل در هر دو جهت رد و بدل می‌شود، پیش‌نمایش/دانلود/کپی دارد و رابط کاربری دو زبانه (فارسی/انگلیسی) و بدون زوم موبایل است.
 
-> **نکته مهم:** ساخت و نصب اپ iOS به macOS + Xcode (یا یک macOS ابری) نیاز دارد؛ روی ویندوز نمی‌توان اپ iOS را کامپایل یا امضا کرد. این پروژه با موفقیت روی اجراکننده macOS گیت‌هاب (`macos-15-intel`) build شده و فایل بدون امضای `DropFileHost-unsigned.ipa` تولید می‌شود؛ برای نصب روی آیفون، فایل IPA را با Sideloadly/AltStore و Apple ID خودت امضا کن (بخش [تست‌ها و اعتبارسنجی](#تستها-و-اعتبارسنجی)). اگر Xcode خطایی داد، پیام آن را بفرست تا سریع اصلاح شود.
+> **نکته مهم:** ساخت و نصب اپ iOS به macOS + Xcode (یا یک macOS ابری) نیاز دارد؛ روی ویندوز نمی‌توان اپ iOS را کامپایل یا امضا کرد. این پروژه با موفقیت روی اجراکننده macOS گیت‌هاب (`macos-15-intel`) build شده و فایل بدون امضای `DropFileHost-unsigned.ipa` در صفحه [Releases](https://github.com/soroodi/dropFile/releases) و به‌عنوان artifact ورک‌فلو منتشر می‌شود؛ برای نصب روی آیفون، فایل IPA را با Sideloadly/AltStore و Apple ID خودت امضا کن (بخش [تست‌ها و اعتبارسنجی](#تستها-و-اعتبارسنجی)). اگر Xcode خطایی داد، پیام آن را بفرست تا سریع اصلاح شود.
 
 ---
 
@@ -61,7 +61,7 @@
 اگر مک نداری:
 
 1. کل پروژه را در یک ریپازیتوری GitHub قرار بده؛ ورک‌فلو از قبل در `.github/workflows/ios-unsigned-build.yml` قرار دارد (نسخه کپی: `ios/ci/ios-unsigned-build.yml`).
-2. در تب **Actions** ریپو، ورک‌فلو **Build dropFile Host (unsigned iOS app)** را اجرا کن (workflow_dispatch). یک مک ابری رایگان آن را می‌سازد و فایل `DropFileHost-unsigned.ipa` را به‌عنوان artifact می‌دهد.
+2. فایل `DropFileHost-unsigned.ipa` را از صفحه [Releases](https://github.com/soroodi/dropFile/releases) دانلود کن، یا در تب **Actions** ریپو ورک‌فلو **Build dropFile Host (unsigned iOS app)** را اجرا کن (workflow_dispatch). یک مک ابری رایگان آن را می‌سازد و فایل `DropFileHost-unsigned.ipa` را به‌عنوان artifact می‌دهد.
    - ورک‌فلو روی `runs-on: macos-15-intel` تنظیم شده است؛ رانر `macos-15` (arm64) ممکن است مدت زیادی در صف بماند و توسط گیت‌هاب کنسل شود.
 3. فایل `.ipa` را دانلود کن و با **[Sideloadly](https://sideloadly.io/)** (نسخه ویندوز هم دارد) یا **AltStore** با Apple ID خودت روی آیفون نصب کن. (نسخه رایگان Apple ID = ۷ روز اعتبار؛ با حساب پولی ۱ سال.) با **Apple ID رایگان** اپل حداکثر **۳ اپ sideload شده به‌صورت هم‌زمان روی هر دستگاه** را اجازه می‌دهد (و ۱۰ App ID جدید در هر ۷ روز)؛ اگر نصب با خطای `0xE8008021` / «maximum number of installed apps using a free developer profile» رد شد، اول یک اپ sideload شده دیگر را حذف کن (بخش عیب‌یابی را ببین).
 4. یا همین پروژه را در Xcode روی یک مک اجاره‌ای/ابری (مثلاً Codemagic) باز و Run کن.
@@ -175,7 +175,7 @@ sh ios/tests/run-core-tests.sh
 
 این اسکریپت همه فایل‌های `Core/` را با فایل‌های `ios/tests/` کامپایل و اجرا می‌کند و همان سناریوهای `tests/api.test.js` را پوشش می‌دهد: هش‌ها، کد اتاق/کد امنیتی، پاک‌سازی نام فایل، تشخیص نوع فایل، پیام‌های دوزبانه، فریم WebSocket و بسته‌های Engine.IO/Socket.IO، پارسر multipart (شامل نام فارسی و خطاهای حجم/تعداد)، ساخت اتاق، احراز هویت، `NOT_PAIRED`، کد اشتباه/قفل/کد جدید، `ALREADY_PAIRED`، سوکت‌ها (snapshot، `room:paired`، `peer:presence`، `item:new`، `room:closed`)، ارسال متن و فایل در هر دو جهت، دانلود/پیش‌نمایش و رد HTML، بستن اتاق و حذف فایل‌ها، انقضای اتاق با Janitor و ضربان سوکت.
 
-**وضعیت اعتبارسنجی:** کد `Core/` با کامپایلر Swift 6.4 کامپایل و تست شد: **۲۲۶ بررسی پاس شد** (۱۰۹ بررسی پایه با جدول‌های کامل پیام‌ها/انواع فایل + ۷۷ بررسی موتور اتاق + ۴۰ بررسی فایل‌ها/چرخه عمر)، و `Server/HTTPServer.swift` هم با استاب‌های `Network.framework` با موفقیت type-check شد (و یک باگ واقعی آن — `result.done` به‌جای `chunks.done` — همان‌جا پیدا و اصلاح شد). علاوه بر این، **کل اپ با موفقیت روی GitHub Actions** (`macos-15-intel`، Xcode 26 / iOS SDK) با `CODE_SIGNING_ALLOWED=NO` build شد و artifact بدون امضای `DropFileHost-unsigned.ipa` (شامل هر ۲۸ فایل `public/`) تولید شد. اجرا روی آیفون واقعی فقط به امضای فایل IPA با Apple ID خودت نیاز دارد (بخش‌های بالا).
+**وضعیت اعتبارسنجی:** کد `Core/` با کامپایلر Swift 6.4 کامپایل و تست شد: **۲۲۶ بررسی پاس شد** (۱۰۹ بررسی پایه با جدول‌های کامل پیام‌ها/انواع فایل + ۷۷ بررسی موتور اتاق + ۴۰ بررسی فایل‌ها/چرخه عمر)، و `Server/HTTPServer.swift` هم با استاب‌های `Network.framework` با موفقیت type-check شد (و یک باگ واقعی آن — `result.done` به‌جای `chunks.done` — همان‌جا پیدا و اصلاح شد). علاوه بر این، **کل اپ با موفقیت روی GitHub Actions** (`macos-15-intel`، Xcode 26 / iOS SDK) با `CODE_SIGNING_ALLOWED=NO` build شد و artifact بدون امضای `DropFileHost-unsigned.ipa` (شامل هر ۲۹ فایل `public/`) تولید شد. اجرا روی آیفون واقعی فقط به امضای فایل IPA با Apple ID خودت نیاز دارد (بخش‌های بالا).
 
 ---
 
