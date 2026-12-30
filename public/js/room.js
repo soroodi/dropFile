@@ -250,6 +250,7 @@ export function mountRoom({ root, token, role, room: initialRoom, items: initial
       if (items.some((existing) => existing.id === item.id)) return;
       items.unshift(item);
       renderItems();
+      focusIncomingTv(item);
       notifyIncoming(item);
     });
 
@@ -427,7 +428,7 @@ export function mountRoom({ root, token, role, room: initialRoom, items: initial
       multiple: true,
       'aria-label': t('room.fileInputAria')
     });
-    const dropZone = h('label', { class: 'drop-zone', for: 'fileInput' },
+    const dropZone = h('label', { class: 'drop-zone', for: 'fileInput', tabindex: '0', role: 'button' },
       h('span', { class: 'drop-icon' }, icon('imagePlus')),
       h('span', { class: 'drop-title' }, t('room.dropTitle')),
       h('span', { class: 'drop-sub' }, t('room.dropSub')),
@@ -439,6 +440,12 @@ export function mountRoom({ root, token, role, room: initialRoom, items: initial
       const files = Array.from(fileInput.files || []);
       fileInput.value = '';
       enqueueFiles(files);
+    });
+    // Reachable with the TV remote: OK/Enter on the focused drop zone opens the picker.
+    dropZone.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      fileInput.click();
     });
     for (const eventName of ['dragenter', 'dragover']) {
       dropZone.addEventListener(eventName, (event) => {
@@ -480,6 +487,7 @@ export function mountRoom({ root, token, role, room: initialRoom, items: initial
         class: 'filter-tab',
         type: 'button',
         dataset: { filter: tab.key },
+        'data-tv-autofocus': tab.key === 'all',
         'aria-pressed': 'false',
         onClick: () => {
           filter = tab.key;
@@ -642,6 +650,38 @@ export function mountRoom({ root, token, role, room: initialRoom, items: initial
     refs.listHost.replaceChildren(
       h('div', { class: 'received-items' }, ...list.map((item) => renderItem(item)))
     );
+  }
+
+  // On Android TV a newly arrived item's main action (Copy text for texts,
+  // Download for files) takes focus, so one OK press on the remote is enough.
+  function focusIncomingTv(item) {
+    if (!document.documentElement.classList.contains('tv-ui')) return;
+    if (document.querySelector('#modalRoot .modal-backdrop')) return;
+    const active = document.activeElement;
+    if (active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT')) return;
+    requestAnimationFrame(() => {
+      if (destroyed || !refs.listHost) return;
+      const node = Array.from(refs.listHost.querySelectorAll('.received-item')).find(
+        (el) => el.dataset.itemId === item.id
+      );
+      if (!node) return;
+      const target = node.querySelector('.copy-btn, .download-btn, .preview-btn');
+      if (!target) return;
+      try {
+        target.focus({ preventScroll: true });
+      } catch {
+        try {
+          target.focus();
+        } catch {
+          return;
+        }
+      }
+      try {
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } catch {
+        // Ignore scroll errors.
+      }
+    });
   }
 
   function fromLabel(item) {
@@ -930,7 +970,9 @@ export function mountRoom({ root, token, role, room: initialRoom, items: initial
       upsertItem(data.item, true);
       toast(t('room.textSent'), 'success', 1800);
       haptic(12);
-      if (refs.textInput) refs.textInput.focus({ preventScroll: true });
+      if (refs.textInput && !document.documentElement.classList.contains('tv-ui')) {
+        refs.textInput.focus({ preventScroll: true });
+      }
     } catch (error) {
       if (destroyed) return;
       if (isFatalApiError(error)) finish('expired', { lost: true });

@@ -94,6 +94,22 @@ class MainActivityLaunchTest {
         activityController.pause().stop().destroy()
     }
 
+    @Test
+    fun webViewUserAgentIdentifiesHostAppAndTvBuild() {
+        val activityController = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = activityController.get()
+        val webView = findWebView(activity.window.decorView)
+        assertNotNull("MainActivity should embed a WebView", webView)
+        val userAgent = webView!!.settings.userAgentString
+        assertTrue("host app token missing: $userAgent", userAgent.contains("DropFileHostApp/Android"))
+        if (activity.resources.getBoolean(R.bool.is_tv_build)) {
+            assertTrue("TV build must switch the web UI to TV mode: $userAgent", userAgent.contains("DropFileHostTV"))
+        } else {
+            assertTrue("phone build must not use the TV layout: $userAgent", !userAgent.contains("DropFileHostTV"))
+        }
+        activityController.pause().stop().destroy()
+    }
+
     private fun findWebView(view: View): WebView? {
         if (view is WebView) return view
         if (view is ViewGroup) {

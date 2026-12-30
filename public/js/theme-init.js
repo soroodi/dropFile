@@ -23,6 +23,16 @@
   root.setAttribute('lang', lang);
   root.setAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
 
+  // Android TV build (10-foot UI): the TV WebView sends a DropFileHostTV token,
+  // so mark the document before first paint and let CSS/JS switch to TV mode.
+  try {
+    if (/DropFileHostTV/i.test(navigator.userAgent || '')) {
+      root.classList.add('tv-ui');
+    }
+  } catch (_error) {
+    // Ignore environments without a usable user agent.
+  }
+
   // Disable zoom on phones: pinch zoom and double-tap zoom break the
   // responsive layout. Single-finger scrolling still works normally.
   var prevent = function (event) {

@@ -1,4 +1,4 @@
-# dropFile Host برای اندروید — اجرای dropFile روی گوشی اندروید
+# dropFile Host برای اندروید — اجرای dropFile روی گوشی اندروید یا Android TV
 
 <p align="center">
   <a href="README.md">English</a> · <strong>فارسی</strong>
@@ -6,9 +6,11 @@
 
 این پوشه یک اپ **نیتیو اندروید (Kotlin)** است که dropFile را داخل خود گوشی اجرا می‌کند: گوشی اندروید **میزبان** می‌شود، یک اتاق مشترک می‌سازد (QR + کد اتاق + کد امنیتی ۶ رقمی) و **دستگاه‌های دیگر فقط با مرورگر** (آیفون، اندروید، ویندوز، macOS، لینوکس) از طریق وای‌فای مشترک یا **هات‌اسپات** گوشی وارد می‌شوند. متن و فایل دوطرفه رد و بدل می‌شود، پیش‌نمایش/دانلود/کپی دارد و رابط کاربری دو زبانه است (انگلیسی پیش‌فرض، فارسی قابل انتخاب) با تم تیره به‌صورت پیش‌فرض.
 
+این اپ یک **نسخه جداگانه Android TV** هم دارد (flavor با نام `tv`، بسته `app.dropfile.host.tv`، نام لانچر **dropFile TV**) با ورودی لانچر Leanback، بنر TV، جهت افقی و رابط ۱۰ فوتی که کامل با D-pad ریموت کنترل می‌شود — بدون نیاز به ماوس یا صفحه لمسی.
+
 این اپ همتای اپ میزبان iOS در [`ios/`](../ios/README.md) است: همان وب‌اپ (`public/`) را در خود جای می‌دهد و همان قرارداد سرور را پیاده می‌کند، بنابراین اتاقی که روی اندروید میزبانی می‌شود دقیقاً مثل سرور Node یا اپ iOS رفتار می‌کند.
 
-> **مهم:** فایل APK موجود در ریشه مخزن ([`DropFileHost-android-debug.apk`](../DropFileHost-android-debug.apk)) توسط ورک‌فلوی GitHub Actions در `.github/workflows/android-debug-build.yml` (کپی در `android/ci/android-debug-build.yml`) ساخته و تست واحد می‌شود. این APK با **کلید debug امضا** شده و مستقیم روی هر گوشی‌ای نصب می‌شود (فقط باید «نصب از منابع ناشناس» مجاز باشد) — نیازی به Android Studio یا SDK روی کامپیوتر شما نیست. همه بیلدها از کلید debug ثابت در [`android/debug.keystore`](debug.keystore) استفاده می‌کنند، پس نسخه جدید APK بدون حذف نسخه قبلی روی آن نصب می‌شود.
+> **مهم:** فایل‌های APK موجود در ریشه مخزن ([`DropFileHost-android-debug.apk`](../DropFileHost-android-debug.apk) برای گوشی/تبلت و [`DropFileHost-androidtv-debug.apk`](../DropFileHost-androidtv-debug.apk) برای Android TV) توسط ورک‌فلوی GitHub Actions در `.github/workflows/android-debug-build.yml` (کپی در `android/ci/android-debug-build.yml`) ساخته و تست واحد می‌شوند. این APKها با **کلید debug امضا** شده‌اند و مستقیم نصب می‌شوند (فقط باید «نصب از منابع ناشناس» مجاز باشد) — نیازی به Android Studio یا SDK روی کامپیوتر شما نیست. همه بیلدها از کلید debug ثابت در [`android/debug.keystore`](debug.keystore) استفاده می‌کنند، پس نسخه جدید APK بدون حذف نسخه قبلی روی آن نصب می‌شود؛ APK تلویزیون بسته جداگانه (`app.dropfile.host.tv`) دارد و می‌تواند کنار اپ گوشی نصب بماند.
 
 ---
 
@@ -24,11 +26,12 @@
   - صفحه تا وقتی اپ در پیش‌زمینه و در حال میزبانی است روشن می‌ماند.
   - WebView لینک‌های دانلود/پیش‌نمایش/`target="_blank"` و لینک‌های خارجی را به مرورگر سیستم می‌فرستد (`ACTION_VIEW`)، برای آپلود از انتخابگر فایل سیستم استفاده می‌کند (چندانتخابی پشتیبانی می‌شود)، برای اسکن زنده QR روی صفحه محلی مجوز دوربین می‌خواهد و پنجره‌های popup را باز می‌کند.
   - **دکمه Back سیستم:** وقتی اتاقی وجود دارد (در انتظار مهمان یا جفت‌شده)، Back ابتدا پیام تاییدیه نشان می‌دهد و با تایید، اتاق روی سرور حذف/بسته می‌شود و اپ به صفحه اصلی «ساخت اتاق مشترک» برمی‌گردد. در صفحه اصلی (صفحه `/send` یا `/` خانه) Back میزبانی را متوقف و اپ را از همان مسیر صریح دکمه «Stop hosting» نوتیفیکیشن می‌بندد، پس نوتیفیکیشن همیشگی هم حذف می‌شود (`HostService.stop()` اکشن `ACTION_STOP` را می‌فرستد و `onDestroy` هم `stopForeground(STOP_FOREGROUND_REMOVE)` را صدا می‌زند و نوتیفیکیشن را cancel می‌کند). رابط وب برای این پل تابع `window.__dropfileBack()` را دارد (اول دیالوگ/پیش‌نمایش باز بسته می‌شود؛ پاسخ صفحه `handled` یا `exit` است) و `MainActivity.onBackPressed()` دیگر هرگز در تاریخچه WebView به ورودی `about:blank` هنگام بارگذاری برنمی‌گردد.
-  - **رابط وب آگاه به اپ میزبان:** اندروید توکن `DropFileHostApp/Android` را به user agent وب‌ویو اضافه می‌کند (iOS هم `applicationNameForUserAgent` را روی `Mobile/15E148 DropFileHostApp` می‌گذارد)، پس رابط وب می‌داند داخل اپ اجرا می‌شود: دکمه «Back to home» در صفحه پایان اتاق و لینک نام در هدر به صفحه اول خود اپ (`/send`) برمی‌گردند، نه صفحه خانه وب.
+  - **رابط وب آگاه به اپ میزبان:** اندروید توکن `DropFileHostApp/Android` را به user agent وب‌ویو اضافه می‌کند (iOS هم `applicationNameForUserAgent` را روی `Mobile/15E148 DropFileHostApp` می‌گذارد)، پس رابط وب می‌داند داخل اپ اجرا می‌شود: دکمه «Back to home» در صفحه پایان اتاق و لینک نام در هدر به صفحه اول خود اپ (`/send`) برمی‌گردند، نه صفحه خانه وب. نسخه TV توکن `DropFileHostTV` را هم اضافه می‌کند که رابط وب را به چیدمان ۱۰ فوتی تلویزیون می‌برد.
+  - **نسخه Android TV (flavor با نام `tv`):** همان سرور و WebView با بسته `app.dropfile.host.tv`، بنر TV (در `src/tv/res`)، فیلتر intent با `LEANBACK_LAUNCHER`، جهت افقی و قابلیت‌های leanback/touchscreen اختیاری تا APK روی باکس‌ها و گوشی‌ها هم نصب شود. رابط وب کلاس `html.tv-ui` را فعال می‌کند (`public/js/tv.js`): ناوبری مکانی فوکوس با D-pad و حلقه فوکوس پررنگ، چیدمان تک‌صفحه‌ای برای setup/انتظار/اتاق، فوکوس خودکار روی دکمه Copy آیتم تازه‌دریافت‌شده، دکمه مخصوص TV برای **کپی کد** امنیتی ۶ رقمی و نگه داشتن فوکوس داخل دیالوگ‌ها. پل جاوااسکریپت `window.DropFileHost.copyText` با پشتوانه `ClipboardManager` اندروید و پشتیبان کلید وسط/Enter در `MainActivity` باعث می‌شوند **کپی لینک**، **کپی کد** و **کپی متن** پیام‌های دریافتی فقط با ریموت کار کنند.
   - HTTP بدون TLS در کل اپ غیرفعال است (`usesCleartextTraffic="false"`) و فقط برای `127.0.0.1` / `localhost` (سرور داخلی) با network security config مجاز شده است. `allowBackup="false"`.
   - QR با کتابخانه ZXing core (`com.google.zxing:core:3.5.3`) روی خود دستگاه ساخته می‌شود.
-- **تست‌های واحد JVM** (`android/app/src/test/kotlin/`) که هسته مستقل از پلتفرم و سرور واقعی سوکت را بدون شبیه‌ساز آزمایش می‌کنند.
-- **ورک‌فلوی بیلد ابری** (`.github/workflows/android-debug-build.yml`، کپی در `android/ci/android-debug-build.yml`) که تست‌ها را اجرا و APK دیباگ را می‌سازد.
+- **تست‌های واحد JVM** (`android/app/src/test/kotlin/`) که هسته مستقل از پلتفرم و سرور واقعی سوکت را بدون شبیه‌ساز آزمایش می‌کنند؛ `./gradlew test` آن‌ها را برای هر دو flavor یعنی `phone` و `tv` اجرا می‌کند.
+- **ورک‌فلوی بیلد ابری** (`.github/workflows/android-debug-build.yml`، کپی در `android/ci/android-debug-build.yml`) که تست‌ها را اجرا و هر دو APK دیباگ (گوشی و TV) را می‌سازد.
 
 ## استفاده از سورس LocalSend
 
@@ -44,15 +47,23 @@
 
 ## پیش‌نیازها
 
-- **برای نصب APK آماده:** هر گوشی با **اندروید ۸ (API 26) یا بالاتر**. چیز دیگری لازم نیست.
+- **برای نصب APK آماده:** هر گوشی، تبلت یا دستگاه Android TV با **اندروید ۸ (API 26) یا بالاتر**. چیز دیگری لازم نیست.
 - **برای بیلد محلی:** JDK 17، پلتفرم اندروید **35** و **build-tools 35.0.0**، یا Android Studio (Ladybug یا جدیدتر). نسخه‌های Gradle 8.11.1، پلاگین اندروید 8.9.1 و Kotlin 2.1.20 در پروژه ثابت شده‌اند و wrapper خودش Gradle را دانلود می‌کند.
 - هر دو دستگاه روی یک شبکه: **وای‌فای مشترک** یا **هات‌اسپات گوشی اندروید**.
 
 ## نصب APK آماده (بدون نیاز به ابزار)
 
+### گوشی / تبلت
+
 1. فایل [`DropFileHost-android-debug.apk`](../DropFileHost-android-debug.apk) را از ریشه مخزن یا از تب **Actions**: ورک‌فلوی **Build dropFile Host (Android APK)** ← artifact با نام `DropFileHost-android-debug-apk` دانلود کنید.
 2. APK را به گوشی منتقل کنید (USB، گوگل‌درایو، تلگرام و …) و روی آن بزنید. اگر اندروید پرسید، برای همان فایل‌منیجر/مرورگر **«Install unknown apps»** را مجاز کنید.
 3. یا با USB Debugging فعال: `adb install -r DropFileHost-android-debug.apk`.
+
+### Android TV
+
+1. فایل [`DropFileHost-androidtv-debug.apk`](../DropFileHost-androidtv-debug.apk) را از ریشه مخزن (یا artifact با نام `DropFileHost-androidtv-debug-apk` از همان ورک‌فلو) دانلود کنید.
+2. آن را با فایل‌منیجر یا اپ Downloader به تلویزیون/باکس منتقل و نصب کنید؛ اگر پرسید **«Install unknown apps»** را برای همان اپ مجاز کنید. با فعال بودن ADB شبکه می‌توانید `adb connect <tv-ip>:5555` و سپس `adb install -r DropFileHost-androidtv-debug.apk` را هم اجرا کنید.
+3. اپ **dropFile TV** با بنر خودش در لانچر Android TV / Google TV (یا Settings → Apps) ظاهر می‌شود. این اپ جدا از نسخه گوشی است، پس هر دو می‌توانند با هم نصب بمانند.
 
 ## بیلد محلی
 
@@ -60,7 +71,8 @@
 
 1. پوشه `android/` را در Android Studio باز کنید (نه ریشه مخزن را).
 2. بگذارید Gradle sync شود؛ اگر SDK خواست، پلتفرم Android 15 (API 35) و build-tools 35.0.0 را نصب کنید.
-3. گوشی را با USB Debugging وصل کنید (یا از شبیه‌ساز استفاده کنید؛ برای دسترسی دستگاه‌های مهمان به شبکه، گوشی واقعی لازم است) و **Run** را بزنید.
+3. در پنل Build Variants، نسخه **phoneDebug** (گوشی/تبلت) یا **tvDebug** (Android TV) را انتخاب کنید.
+4. دستگاه را با USB Debugging وصل کنید (یا از شبیه‌ساز استفاده کنید؛ برای دسترسی دستگاه‌های مهمان به شبکه، گوشی/TV واقعی لازم است) و **Run** را بزنید.
 
 ### خط فرمان
 
@@ -68,14 +80,15 @@
 cd android
 # اگر ANDROID_HOME تنظیم نیست، مسیر SDK را به Gradle بدهید:
 #   echo "sdk.dir=C:\\Users\\you\\AppData\\Local\\Android\\Sdk" > local.properties
-./gradlew testDebugUnitTest assembleDebug
-# خروجی: app/build/outputs/apk/debug/app-debug.apk
+./gradlew test assembleDebug
+# APK گوشی: app/build/outputs/apk/phone/debug/app-phone-debug.apk
+# APK تلویزیون: app/build/outputs/apk/tv/debug/app-tv-debug.apk
 ```
 
 ## بیلد بدون نصب SDK (GitHub Actions)
 
 1. پروژه را روی GitHub push کنید. ورک‌فلو از قبل در `.github/workflows/android-debug-build.yml` هست (کپی در `android/ci/android-debug-build.yml`).
-2. در تب **Actions** مخزن، ورک‌فلوی **Build dropFile Host (Android APK)** را اجرا کنید (`workflow_dispatch`). این ورک‌فلو روی `ubuntu-latest` با JDK 17 تست‌های واحد را اجرا می‌کند، APK دیباگ را می‌سازد و `DropFileHost-android-debug.apk` را با نام artifact `DropFileHost-android-debug-apk` آپلود می‌کند.
+2. در تب **Actions** مخزن، ورک‌فلوی **Build dropFile Host (Android APK)** را اجرا کنید (`workflow_dispatch`). این ورک‌فلو روی `ubuntu-latest` با JDK 17 تست‌های واحد را برای هر دو flavor اجرا می‌کند، هر دو APK دیباگ را می‌سازد و `DropFileHost-android-debug.apk` (artifact با نام `DropFileHost-android-debug-apk`) و `DropFileHost-androidtv-debug.apk` (artifact با نام `DropFileHost-androidtv-debug-apk`) را آپلود می‌کند.
 3. APK را از artifactهای همان اجرا دانلود و طبق بالا نصب کنید.
 
 ---
@@ -98,6 +111,13 @@ cd android
 4. بقیه مراحل مثل حالت ۱ است.
 
 > نکته: اگر اپ را قبل از روشن کردن وای‌فای/هات‌اسپات باز کرده‌اید، چند ثانیه صبر کنید یا اتاق را ببندید و دوباره بسازید تا QR آدرس درست شبکه را بردارد. صفحه انتظار لینک اتاق را در یک خط کامل (با دکمه کپی لینک) و کد اتاق را درشت زیر QR نشان می‌دهد.
+
+### حالت ۳ — Android TV به‌عنوان میزبان (فقط با ریموت)
+
+1. اپ **dropFile TV** را از لانچر TV باز کنید؛ در حالت افقی روی `/send` باز می‌شود و فوکوس روی **Create room & show QR** است. با کلیدهای جهت‌دار ریموت فوکوس را جابه‌جا و با کلید وسط/OK (یا Enter) انتخاب کنید. برای ویرایش نام دستگاه، روی فیلد نام بروید و OK بزنید تا کیبورد روی صفحه باز شود (کیبورد USB هم کار می‌کند).
+2. صفحه انتظار در یک صفحه جا می‌شود: QR و کد اتاق سمت چپ، کد امنیتی ۶ رقمی سمت راست. فوکوس اولیه روی **Copy link** است — با OK لینک اتاق را کپی کنید. با D-pad به **Copy code** (کپی کد امنیتی ۶ رقمی)، **New code** یا **Close room** بروید.
+3. دستگاه‌های دیگر دقیقاً مثل اپ گوشی وصل می‌شوند (QR را اسکن کنید یا لینک را باز کنید و کد امنیتی را وارد کنید).
+4. در اتاق جفت‌شده، آیتم‌های دریافتی سمت چپ (با اسکرول مستقل) و **Send files** / **Send text** سمت راست هستند. با رسیدن متن یا فایل تازه، فوکوس روی دکمه **Copy text** / **Download** / **Preview** همان آیتم می‌رود تا با یک بار OK متن با ریموت کپی شود. دیالوگ‌ها فوکوس را داخل خودشان نگه می‌دارند و با OK/Back بسته می‌شوند.
 
 ### نکات مهم هنگام میزبانی
 
@@ -144,6 +164,9 @@ android/
       │     └─ server/
       │        ├─ HttpServer.kt         سرور TCP/HTTP/WebSocket مسدودکننده (ServerSocket + تردها)
       │        └─ NetworkInfo.kt        تشخیص IP وای‌فای/هات‌اسپات با NetworkInterface و امتیازدهی
+      ├─ tv/
+      │  ├─ AndroidManifest.xml     بنر TV، ورودی LEANBACK_LAUNCHER، جهت افقی، leanback/touchscreen اختیاری
+      │  └─ res/                    نام اپ dropFile TV + بنرهای TV (xhdpi 320×180، xxhdpi 480×270)
       └─ test/kotlin/app/dropfile/host/
          ├─ core/TestSupport.kt, CoreBasicsTest.kt, EngineRoomTest.kt, EngineFilesTest.kt
          └─ server/HttpServerTest.kt    تست‌های واقعی سوکت: HTTP/keep-alive/آپلود chunked/WebSocket
@@ -163,8 +186,8 @@ android/
 از داخل پوشه `android/` (به Android SDK نیاز دارد؛ ورک‌فلو این کار را خودکار انجام می‌دهد):
 
 ```bash
-./gradlew testDebugUnitTest     # تست‌های واحد JVM، بدون نیاز به دستگاه/شبیه‌ساز
-./gradlew assembleDebug         # ساخت APK دیباگ
+./gradlew test                  # تست‌های واحد JVM برای flavorهای phone و tv، بدون نیاز به دستگاه/شبیه‌ساز
+./gradlew assembleDebug         # ساخت APKهای دیباگ گوشی و TV
 ```
 
 تست‌های `app/src/test/kotlin/` همان سناریوهای `tests/api.test.js` و تست‌های هسته iOS را پوشش می‌دهند:
@@ -173,9 +196,9 @@ android/
 - **EngineRoomTest** — health/info/فایل‌های استاتیک/SPA/path traversal، هدرهای امنیتی، ساخت اتاق (`joinUrl` برای LAN و localhost، QR data URL، نام‌های پیش‌فرض محلی‌شده)، اطلاعات عمومی عضویت و مخفی ماندن رازها، احراز هویت (Bearer، توکن در query، رد هدر قدیمی)، `NOT_PAIRED`، کد اشتباه/قفل/کد جدید، `ALREADY_PAIRED`، بررسی دسترسی‌ها، اتصال Socket.IO/snapshot/خطای unauthorized، `room:paired`، `peer:presence`، متن دوطرفه، `item:new`، JSON خراب و presence قطع اتصال.
 - **EngineFilesTest** — رد آپلود قبل از جفت شدن، آپلود multipart از هر دو طرف (نام فایل UTF-8، دسته‌بندی‌ها، رد پیش‌نمایش HTML)، لینک دانلود مخصوص هر نقش، هدرها و بایت‌های دانلود، پیش‌نمایش inline متن، `NO_FILE`، بستن اتاق و حذف فایل‌ها و اطلاع/بستن سوکت‌ها، انقضا با janitor، ping سرور و timeout سوکت ساکت.
 - **HttpServerTest** — سرور واقعی سوکت به‌صورت سرتاسری: فایل‌های استاتیک، `HEAD`، health، ساخت اتاق/جفت‌شدن/متن روی HTTP، آپلود multipart به‌صورت chunked، دانلود/پیش‌نمایش، keep-alive روی یک اتصال، رد 413 `BODY_TOO_LARGE` قبل از خواندن، رد 413 `FILE_TOO_LARGE` از پارسر multipart، handshake WebSocket/Engine.IO open/connect ack/`room:snapshot`/ping-pong/close.
-- **MainActivityLaunchTest** (Robolectric) — اجرای واقعی `MainActivity` در چرخه حیات، `HostService` واقعی (نوتیفیکیشن فورگراند + سرور داخلی + بررسی HTTP `/api/health`) و پل دکمه Back (فشردن Back تابع `window.__dropfileBack()` را صدا می‌زند؛ پاسخ `handled` اپ را باز نگه می‌دارد و پاسخ `exit` Activity را می‌بندد)، هر کدام روی دستگاه‌های شبیه‌سازی‌شده **اندروید ۱۳ (API 33)** و **اندروید ۱۵ (API 35)** تا خطاهای اجرا/Back روی گوشی‌های دیگر بدون شبیه‌ساز در CI گرفته شوند.
+- **MainActivityLaunchTest** (Robolectric) — اجرای واقعی `MainActivity` در چرخه حیات، `HostService` واقعی (نوتیفیکیشن فورگراند + سرور داخلی + بررسی HTTP `/api/health`)، پل دکمه Back (فشردن Back تابع `window.__dropfileBack()` را صدا می‌زند؛ پاسخ `handled` اپ را باز نگه می‌دارد و پاسخ `exit` Activity را می‌بندد) و بررسی user agent وب‌ویو (نسخه گوشی نباید `DropFileHostTV` داشته باشد؛ نسخه TV باید داشته باشد)، هر کدام روی دستگاه‌های شبیه‌سازی‌شده **اندروید ۱۳ (API 33)** و **اندروید ۱۵ (API 35)** تا خطاهای اجرا/Back/UA بدون شبیه‌ساز در CI گرفته شوند.
 
-**وضعیت اعتبارسنجی (نسخه 1.0.4):** هر **۱۶ تست پاس می‌شوند** — ۱۰ تست هسته/سرور بالا به‌علاوه ۶ اجرای Robolectric (چرخه حیات Activity، فورگراند سرویس/سرور داخلی و پل دکمه Back روی API 33 و API 35) — و ورک‌فلو **`DropFileHost-android-debug.apk` (نسخه 1.0.4، versionCode 5) امضاشده با debug** را روی GitHub Actions (`ubuntu-latest`، JDK 17، پلتفرم اندروید 35) می‌سازد. APK شامل هر ۲۸ فایل `public/`، کلاس‌های Kotlin هسته/سرور، ZXing core و آیکون‌ها (بازتولیدشده از مجموعه لوگوی جدید) است. تست e2e مرورگری هم هدر کپسولی شیشه‌ای مات روی نوار هدر کاملاً شفاف (دکمه تم چپ، dropFile + وضعیت شبکه در کپسول وسط، دکمه زبان راست، بدون لوگو)، چیدمان صفحه انتظار (کد اتاق زیر QR، URL کامل در یک خط، دکمه کپی زیر URL در موبایل، کارت کوتاه کد امنیتی، بدون بخش «Other network links»)، حذف نوار رنگی بالای کارت «ساخت اتاق مشترک»، کل جریان دکمه Back (اتاق در انتظار، اتاق جفت‌شده، صفحه اصلی) و مسیر «Back to home» در اپ میزبان به `/send` را پوشش می‌دهد. نسخه 1.0 روی یک گوشی واقعی **POCO X3 NFC (اندروید ۱۲ / MIUI 14)** هم نصب و اجرا شد: سرور داخلی روی پورت 3000 بالا آمد، یک مهمان در مرورگر کامپیوتر با اتاق جفت شد و متن فارسی و یک فایل فرستاد که در رابط گوشی با لینک‌های دانلود/پیش‌نمایش سالم نمایش داده شد، نوتیفیکیشن فورگراند سرویس (با دکمه **Stop hosting**) پایدار ماند و میزبانی با رفتن اپ به پس‌زمینه قطع نشد. دکمه **Stop hosting** روی گوشی هم تست شد (سرور از دسترس خارج، نوتیفیکیشن حذف و اپ در حالت **Hosting stopped**) و دکمه **Start hosting** سرور و نوتیفیکیشن را برگرداند. (اسکن زنده QR با دوربین داخل WebView و انتخابگر فایل سیستم روی گوشی در این بررسی تست نشد.) نسخه‌های 1.0.1 (محافظ‌های اجرا)، 1.0.2 (صفحه انتظار خوانا + دکمه Back)، 1.0.3 (هدر شیشه‌ای مات + صفحه انتظار ساده‌شده) و 1.0.4 (نوار هدر شفاف، حذف نوتیفیکیشن هنگام خروج، لوگوی جدید، «Back to home» در اپ میزبان) در CI بیلد و تست شدند ولی چون هنگام بیلد گوشی وصل نبود دوباره روی گوشی واقعی نصب نشدند.
+**وضعیت اعتبارسنجی (نسخه 1.0.5):** دستور `./gradlew test` ۱۰ تست هسته/سرور بالا به‌علاوه تست‌های Robolectric (چرخه حیات Activity، فورگراند سرویس/سرور داخلی، پل دکمه Back و بررسی user agent روی API 33 و API 35) را برای **هر دو flavor یعنی `phone` و `tv`** اجرا و پاس می‌کند. ورک‌فلو هر دو APK امضاشده با debug را روی GitHub Actions (`ubuntu-latest`، JDK 17، پلتفرم اندروید 35) می‌سازد: **`DropFileHost-android-debug.apk`** (`app.dropfile.host`، نسخه 1.0.5، versionCode 6) و **`DropFileHost-androidtv-debug.apk`** (`app.dropfile.host.tv`، نسخه 1.0.5-tv، versionCode 6). APK تلویزیون فیلتر `LEANBACK_LAUNCHER`، بنر TV، جهت افقی و توکن `DropFileHostTV` را دارد. تست e2e مرورگری (Playwright با user agent تلویزیون در ابعاد 960×540) چیدمان تک‌صفحه‌ای TV، حلقه فوکوس و ناوبری D-pad و کپی لینک اتاق، کد امنیتی ۶ رقمی و متن دریافتی با OK/Enter از طریق پل کلیپ‌بورد نیتیو را بررسی می‌کند. هنگام بیلد هیچ Android TV یا گوشی واقعی وصل نبود، پس ارسال کلید واقعی ریموت و paste واقعی در تلویزیون روی سخت‌افزار تست نشد. نسخه 1.0 قبلاً روی گوشی واقعی **POCO X3 NFC (اندروید ۱۲ / MIUI 14)** نصب و اجرا شده بود: سرور داخلی روی پورت 3000 بالا آمد، یک مهمان در مرورگر جفت شد و متن فارسی و فایل با لینک‌های دانلود/پیش‌نمایش سالم فرستاد، نوتیفیکیشن فورگراند پایدار ماند و میزبانی پس‌زمینه، **Stop hosting** و **Start hosting** کار کردند. نسخه‌های 1.0.1 تا 1.0.4 (محافظ‌های اجرا، صفحه انتظار خوانا + Back، هدر شیشه‌ای، نوار هدر شفاف، حذف نوتیفیکیشن هنگام خروج، لوگوی جدید و «Back to home» در اپ میزبان) در CI بیلد و تست شدند؛ 1.0.5 نسخه Android TV و پل کلیپ‌بورد نیتیو را اضافه می‌کند.
 
 ---
 
@@ -194,6 +217,8 @@ android/
 | دانلود روی گوشی میزبان کار نمی‌کند | لینک‌ها در مرورگر پیش‌فرض باز می‌شوند؛ اگر مرورگری نیست یا به `127.0.0.1:3000` دسترسی ندارد، مرورگر نصب/به‌روز کنید یا از Preview استفاده کنید. |
 | QR آدرس اشتباه نشان می‌دهد (VPN، آداپتور مجازی) | اپ آدرس‌های وای‌فای/هات‌اسپات را ترجیح می‌دهد و اینترفیس‌های سلولار/مجازی را رد می‌کند؛ VPN (و آداپتور مجازی) را خاموش کنید و اتاق را ببندید و دوباره بسازید تا QR و لینک آدرس درست را بردارند. |
 | اپ خطای بارگذاری نشان می‌دهد | **Retry** را بزنید؛ اگر سرور شروع نشده، دوباره **Start hosting** را بزنید. |
+| Android TV: D-pad ریموت فوکوس را جابه‌جا نمی‌کند یا OK کار نمی‌کند | مطمئن شوید APK تلویزیون را نصب کرده‌اید (بسته `app.dropfile.host.tv` با نام **dropFile TV**)، نه APK گوشی را. کلیدهای جهت‌دار حلقه فوکوس را جابه‌جا و وسط/OK کنترل انتخاب‌شده را فعال می‌کند؛ `MainActivity` هم کلید وسط/Enter را به‌عنوان پشتیبان برای کنترل وب فعال می‌کند. در صورت نیاز اپ را Force-stop و دوباره باز کنید. |
+| Android TV: کپی لینک / کپی کد / کپی متن چیزی کپی نمی‌کند | کپی از طریق پل `ClipboardManager` اندروید (`window.DropFileHost.copyText`) انجام می‌شود؛ بررسی کنید پیام «copied» نمایش داده شود. اندروید فقط به اپ پیش‌زمینه اجازه خواندن کلیپ‌بورد را می‌دهد، پس در همان اپی که باز است paste کنید. |
 
 ---
 
@@ -201,6 +226,7 @@ android/
 
 - **امضای debug:** APK با کلید debug پروژه (`android/debug.keystore` با همان اعتبارنامه استاندارد debug یعنی `android`/`androiddebugkey` که عمداً در مخزن قرار گرفته تا امضای بیلدهای CI ثابت بماند) امضا شده؛ برای استفاده شخصی/نصب مستقیم خوب است ولی برای انتشار در Play Store نیست (برای آن به keystore انتشار نیاز است و پروژه Gradle آماده آن است).
 - **محدودیت فورگراند سرویس اندروید ۱۵+:** میزبانی در پس‌زمینه یک سرویس `dataSync` است که به ۶ ساعت در هر ۲۴ ساعت محدود است؛ برای جلسات طولانی اپ را باز نگه دارید (صفحه هنگام میزبانی روشن می‌ماند).
+- **ریموت Android TV:** رابط TV برای ناوبری با D-pad/OK و جفت‌سازی/ارسال/دریافت با ریموت طراحی شده است؛ تایپ متن یا نام دستگاه با کیبورد روی صفحه یا کیبورد USB انجام می‌شود. تست روی سخت‌افزار واقعی تلویزیون (ارسال کلید ریموت و paste کلیپ‌بورد) هنوز روی دستگاه مقصد توصیه می‌شود.
 - فقط HTTP محلی (بدون TLS داخلی)؛ رمزنگاری سرتاسری ندارد و برای شبکه‌های مورد اعتماد است.
 - بدون وای‌فای یا هات‌اسپات، گوشی IP قابل دسترسی برای مهمان‌ها ندارد (داده موبایل کافی نیست).
 - اگر پورت‌های 3000 تا 3011 همه اشغال باشند، یک پورت تصادفی انتخاب می‌شود و همه آدرس‌ها/QR با همان پورت ساخته می‌شوند.

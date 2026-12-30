@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import { renderHome } from './home.js';
 import { renderSender } from './sender.js';
 import { renderReceiverLanding, renderReceiverJoin } from './receiver.js';
+import { initTvUi, scheduleTvFocus } from './tv.js';
 
 const app = $('#app');
 
@@ -117,6 +118,7 @@ function renderRoute({ focus = false } = {}) {
     setMetaTitle(def.title());
     const maybeCleanup = def.render(app, routeContext, aliasRoute);
     cleanupView = seq === routeSeq && typeof maybeCleanup === 'function' ? maybeCleanup : null;
+    scheduleTvFocus();
     return;
   }
 
@@ -152,6 +154,7 @@ function renderRoute({ focus = false } = {}) {
       // Ignore focus errors.
     }
   }
+  scheduleTvFocus();
 }
 
 function navigate(path, { replace = false } = {}) {
@@ -245,6 +248,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 initGlobalUI();
+initTvUi();
 renderRoute();
 
 // A small debug/automation surface: lets tests wait until the first view rendered.

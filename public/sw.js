@@ -2,7 +2,7 @@
    still loads if the connection briefly drops). It NEVER touches /api/ or
    /socket.io/ responses: transfers, uploads and downloads always go straight
    to the local server. Bump CACHE_VERSION when shell assets change. */
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const CACHE_NAME = `dropfile-shell-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -17,6 +17,7 @@ const PRECACHE_URLS = [
   '/js/home.js',
   '/js/scanner.js',
   '/js/sender.js',
+  '/js/tv.js',
   '/js/receiver.js',
   '/js/room.js',
   '/vendor/jsQR.js',

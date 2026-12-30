@@ -62,7 +62,7 @@
 - **Session resume:** the joiner uses `localStorage` (`dropfile:guest:<code>:token`) and the room creator uses `sessionStorage` (`dropfile:host-session`); refreshing the page or a brief disconnect never loses the room.
 - **Safe ending:** either device can close the room; the server deletes the room's files and both sides are notified. Unused rooms expire automatically after 30 minutes.
 - **Optional iOS host app:** the native `ios/DropFileHost` app lets **the iPhone itself be the host** while other devices (Android, Windows, Mac or another iPhone) join from their browser over shared Wi-Fi or the iPhone's Personal Hotspot. See [ios/README.md](ios/README.md).
-- **Optional Android host app:** the native `android/` app (Kotlin) runs the same server and web UI inside an Android phone (Android 8.0+), so **the Android phone itself can be the host** while other devices join from their browser over shared Wi-Fi or the phone's hotspot. A debug-signed APK is included at the repository root ([`DropFileHost-android-debug.apk`](DropFileHost-android-debug.apk)). See [android/README.md](android/README.md).
+- **Optional Android host app (phones and Android TV):** the native `android/` app (Kotlin) runs the same server and web UI inside an Android phone (Android 8.0+), so **the Android phone itself can be the host** while other devices join from their browser over shared Wi-Fi or the phone's hotspot. A debug-signed APK is included at the repository root ([`DropFileHost-android-debug.apk`](DropFileHost-android-debug.apk)). A separate **Android TV edition** ([`DropFileHost-androidtv-debug.apk`](DropFileHost-androidtv-debug.apk)) adds a Leanback launcher banner, landscape 10-foot layout and full remote D-pad/OK control, including copying the room link, security code and received text. See [android/README.md](android/README.md).
 - **PWA:** manifest, icons and a service worker for a fast UI shell (data transfer is never cached).
 - **Accessibility & UX:** `prefers-reduced-motion` support, dark theme by default with an optional light theme, clear focus rings, ARIA labels, `dir="rtl"`/`dir="ltr"`, locally bundled Vazirmatn font (no CDN).
 
@@ -142,14 +142,15 @@ If you do not want to use Windows, macOS or Linux as the host, the native **drop
 - iOS limitation: the server only runs while the app is in the foreground (the app keeps the screen awake while open), and like the Node version it uses plain local HTTP without end-to-end encryption.
 - Full details, architecture, LocalSend source usage, tests and troubleshooting are in [ios/README.md](ios/README.md).
 
-### Option 4 — Host on the Android phone itself (Android app)
+### Option 4 — Host on an Android phone or Android TV (Android app)
 
-If the phone in your pocket is an Android phone, the native **dropFile Host** app in [`android/`](android/README.md) runs the same dropFile server and web UI inside it (Android 8.0+):
+If you have an Android phone or an Android TV device, the native **dropFile Host** app in [`android/`](android/README.md) runs the same dropFile server and web UI inside it (Android 8.0+):
 
-- **Install the ready APK:** copy [`DropFileHost-android-debug.apk`](DropFileHost-android-debug.apk) from the repository root to the phone and tap it (allow "Install unknown apps" when asked), or run `adb install -r DropFileHost-android-debug.apk`. The APK is debug signed and needs no Android Studio. You can also download it from the **Build dropFile Host (Android APK)** workflow artifact `DropFileHost-android-debug-apk` in the Actions tab.
-- The Android phone creates the room and shows the QR code and security code; other devices simply open the link in a browser on the same Wi-Fi or on the phone's **hotspot** (usually `192.168.43.x:3000`).
+- **Install the ready phone APK:** copy [`DropFileHost-android-debug.apk`](DropFileHost-android-debug.apk) from the repository root to the phone and tap it (allow "Install unknown apps" when asked), or run `adb install -r DropFileHost-android-debug.apk`. The APK is debug signed and needs no Android Studio. You can also download it from the **Build dropFile Host (Android APK)** workflow artifact `DropFileHost-android-debug-apk` in the Actions tab.
+- **Android TV edition:** copy [`DropFileHost-androidtv-debug.apk`](DropFileHost-androidtv-debug.apk) to the TV or TV box and install it (or run `adb install -r DropFileHost-androidtv-debug.apk`). It installs as a separate app (`app.dropfile.host.tv`, launcher name **dropFile TV**) alongside the phone app, appears on the Android TV / Google TV home screen with a banner, and opens in landscape with a 10-foot layout. Everything works with the remote alone: the arrow keys move the focus ring and the center/OK key activates the focused control, including **Copy link**, **Copy code** (the 6-digit security code) and the **Copy text** button of a received message. It is also available as the workflow artifact `DropFileHost-androidtv-debug-apk`.
+- The Android device creates the room and shows the QR code and security code; other devices simply open the link in a browser on the same Wi-Fi or on the phone's **hotspot** (usually `192.168.43.x:3000`).
 - Hosting runs in a foreground service (`dataSync`) with an ongoing notification and a **"Stop hosting"** action, so it keeps running while the app is in the background (press Home or switch apps; on some phones, e.g. MIUI, swiping dropFile away from Recents closes it). On Android 15+ this service type is limited to 6 hours per 24 hours; for long sessions keep the app open (the screen stays awake while hosting).
-- The server core and HTTP/WebSocket layers are Kotlin; the repo's GitHub Actions workflow (`.github/workflows/android-debug-build.yml`, copy in `android/ci/android-debug-build.yml`) runs the JVM unit tests and builds the debug APK.
+- The server core and HTTP/WebSocket layers are Kotlin; the repo's GitHub Actions workflow (`.github/workflows/android-debug-build.yml`, copy in `android/ci/android-debug-build.yml`) runs the JVM unit tests and builds both debug APKs (phone and TV).
 - Full details, architecture, LocalSend source usage, tests and troubleshooting are in [android/README.md](android/README.md).
 
 ---
@@ -267,8 +268,8 @@ npm run test:e2e    # browser end-to-end test with Chrome/Edge (playwright-core)
 
 - `npm test` runs `tests/api.test.js`: room creation, QR and links, auth and roles, joining/lockout/new code, `NOT_PAIRED` before pairing, text and file sending from both sides, UTF-8 uploads, safe previews (HTML/SVG rejected), limits, Socket.IO (`room:snapshot`, presence, `room:paired`, `item:new`, `room:closed`), expiry via janitor, per-IP room cap, bilingual API messages and default device names, and the viewport zoom lock.
 - iOS host core tests: `sh ios/tests/run-core-tests.sh` (macOS/Linux, or Windows with a Swift toolchain) exercises the Swift server logic without UIKit; see [ios/README.md](ios/README.md) for details and validation status.
-- Android host tests: `cd android && ./gradlew testDebugUnitTest` runs the JVM unit tests for the Kotlin core and the real socket server plus Robolectric launch tests of the real Android 13/15 app components (no emulator needed; needs JDK 17 + Android SDK 35); see [android/README.md](android/README.md) for details and validation status.
-- `npm run test:e2e` runs `tests/e2e.js`: one desktop browser (room creator) and one mobile browser with an iPhone user agent (second device). It covers a real QR (decoded with jsQR), taking a photo of the QR, opening/closing the live scanner modal with Chrome's fake camera, wrong/correct codes, sending text and files in **both directions**, "Sent by you / From …" chips, previews, real file downloads, filters, refresh/resume on both devices, ending the room from the second device and file cleanup, plus **section order** in the room (items → file upload → text) on desktop and mobile, **zoom being disabled** (viewport, `touch-action`, gesture/wheel handlers), the **full English flow** including switching language inside an active room, the **frosted-glass capsule header** on a transparent header strip (theme toggle left, dropFile + network status center, language toggle right, no logo), the **waiting-page layout** (room code directly under the QR, complete room URL on one line, copy button below it on mobile, concise security-code card, no "Other network links" section), the removed top accent bar on the "Create a shared room" card, the **Android back-button bridge** (`window.__dropfileBack`: confirm before closing the waiting/paired room, return to the main setup screen, `exit` on the main screen) and "Back to home" on the ended screen returning to `/send` inside the host app. No console errors and no horizontal overflow on mobile are allowed. Save screenshots with `SHOTS_DIR=./tests/screenshots npm run test:e2e` (PowerShell: `$env:SHOTS_DIR = "tests/screenshots"; npm run test:e2e`). Set `CHROME_PATH` if Chrome is not in the default location.
+- Android host tests: `cd android && ./gradlew test` runs the JVM unit tests for the Kotlin core and the real socket server plus Robolectric launch tests of the real Android 13/15 app components for both the `phone` and `tv` flavors (no emulator needed; needs JDK 17 + Android SDK 35); see [android/README.md](android/README.md) for details and validation status.
+- `npm run test:e2e` runs `tests/e2e.js`: one desktop browser (room creator) and one mobile browser with an iPhone user agent (second device). It covers a real QR (decoded with jsQR), taking a photo of the QR, opening/closing the live scanner modal with Chrome's fake camera, wrong/correct codes, sending text and files in **both directions**, "Sent by you / From …" chips, previews, real file downloads, filters, refresh/resume on both devices, ending the room from the second device and file cleanup, plus **section order** in the room (items → file upload → text) on desktop and mobile, **zoom being disabled** (viewport, `touch-action`, gesture/wheel handlers), the **full English flow** including switching language inside an active room, the **frosted-glass capsule header** on a transparent header strip (theme toggle left, dropFile + network status center, language toggle right, no logo), the **waiting-page layout** (room code directly under the QR, complete room URL on one line, copy button below it on mobile, concise security-code card, no "Other network links" section), the removed top accent bar on the "Create a shared room" card, the **Android back-button bridge** (`window.__dropfileBack`: confirm before closing the waiting/paired room, return to the main setup screen, `exit` on the main screen), "Back to home" on the ended screen returning to `/send` inside the host app, and the **Android TV layout** (TV user agent at 960×540, one-screen fit, D-pad focus ring and navigation) where Enter/OK copies the room link, the security code and a received message through the native clipboard bridge. No console errors and no horizontal overflow on mobile are allowed. Save screenshots with `SHOTS_DIR=./tests/screenshots npm run test:e2e` (PowerShell: `$env:SHOTS_DIR = "tests/screenshots"; npm run test:e2e`). Set `CHROME_PATH` if Chrome is not in the default location.
 
 Project structure:
 
@@ -286,12 +287,13 @@ dropFile/
 │  ├─ index.html              App shell (RTL/LTR, no zoom, CSP-friendly, loads jsQR and the local Socket.IO client)
 │  ├─ css/style.css           Full design, dark theme by default + optional light theme, responsive, animations
 │  ├─ js/                     app.js (router), i18n.js (dictionary + language switch), core.js, home.js,
-│  │                          sender.js (create room), receiver.js (join), room.js (shared room), scanner.js (QR)
+│  │                          sender.js (create room), receiver.js (join), room.js (shared room), scanner.js (QR),
+│  │                          tv.js (Android TV D-pad focus navigation)
 │  ├─ vendor/                 Offline browser libraries: jsQR.js + socket.io.min.js
 │  ├─ fonts/                  Vazirmatn (woff2, local)
 │  ├─ icons/                  Logo (SVG) and PNG icons (192, 512, maskable, apple-touch)
 │  ├─ manifest.webmanifest    PWA manifest (English labels)
-│  └─ sw.js                   App-shell service worker (cache v6)
+│  └─ sw.js                   App-shell service worker (cache v10)
 ├─ tests/
 │  ├─ api.test.js             API and Socket.IO tests
 │  └─ e2e.js                  Browser end-to-end test
@@ -307,7 +309,8 @@ dropFile/
 │  ├─ ci/android-debug-build.yml
 │  ├─ README.md               English Android guide
 │  └─ README.fa.md            Persian Android guide
-├─ DropFileHost-android-debug.apk   Prebuilt debug-signed Android host APK
+├─ DropFileHost-android-debug.apk   Prebuilt debug-signed Android phone/tablet host APK
+├─ DropFileHost-androidtv-debug.apk Prebuilt debug-signed Android TV host APK (separate package)
 ├─ README.md                  This English guide (default)
 ├─ README.fa.md               Persian guide
 ├─ Run dropFile - Windows.bat
@@ -383,6 +386,7 @@ dropFile follows the "no app install, QR + local network" idea of earlier local 
 | Files remain after closing the app | The `uploads/` folder is cleaned on the next start; while running, files are removed when a room is closed or expires. |
 | Hosting from an iPhone (iOS app) | See `ios/README.md`: build with Xcode or GitHub Actions, allow Local Network, keep the app in the foreground, and use Personal Hotspot if there is no Wi-Fi. |
 | Hosting from an Android phone (Android app) | See `android/README.md`: install `DropFileHost-android-debug.apk` (allow "Install unknown apps"), keep the ongoing notification, disable battery optimization if guests get disconnected, and use the phone's hotspot if there is no Wi-Fi. On Android 15+ background hosting stops after 6 hours of foreground service per day. |
+| Hosting on Android TV or a TV box | Install `DropFileHost-androidtv-debug.apk` (separate app `app.dropfile.host.tv`, launcher name **dropFile TV**). Move focus with the remote arrows and press OK to activate; OK on **Copy link**, **Copy code** or **Copy text** copies through Android's clipboard bridge. If the launcher hides the app, open it from Settings → Apps or with `adb`. |
 | The Android app refuses to install | Allow "Install unknown apps" for the file manager/browser; uninstall any older dropFile signed with another key before installing. |
 | The UI is in the wrong language | Press the small **EN / فا** button in the top bar (English is the default); the choice is remembered in `localStorage` (`dropfile:lang`). |
 

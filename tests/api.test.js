@@ -266,7 +266,7 @@ test('health, info, security headers and SPA fallbacks', async () => {
   assert.equal(sw.status, 200);
   assert.match(sw.headers.get('cache-control') || '', /no-cache/);
   const swText = await sw.text();
-  assert.match(swText, /'v9'/);
+  assert.match(swText, /'v10'/);
   assert.match(swText, /\/js\/i18n\.js/);
   assert.match(swText, /\/vendor\/socket\.io\.min\.js/);
 

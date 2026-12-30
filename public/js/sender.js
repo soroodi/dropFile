@@ -134,7 +134,8 @@ export function renderSender(root, ctx = {}) {
   function fitLinkText() {
     const el = refs.linkText;
     if (!el) return;
-    const maxSize = window.matchMedia && window.matchMedia('(max-width: 600px)').matches ? 17 : 15.2;
+    const isTv = document.documentElement.classList.contains('tv-ui');
+    const maxSize = isTv ? 20 : window.matchMedia && window.matchMedia('(max-width: 600px)').matches ? 17 : 15.2;
     const minSize = 9;
     let size = maxSize;
     el.style.fontSize = size + 'px';
@@ -260,7 +261,11 @@ export function renderSender(root, ctx = {}) {
     refs.setupNameInput = nameInput;
     updateSetupNetworkNote();
     setTimeout(() => {
-      if (!destroyed && viewer === 'setup') nameInput.focus({ preventScroll: true });
+      if (destroyed || viewer !== 'setup') return;
+      // On Android TV never auto-focus the text field (it would pop up the
+      // on-screen keyboard); focus the main action button instead.
+      if (document.documentElement.classList.contains('tv-ui')) submitButton.focus({ preventScroll: true });
+      else nameInput.focus({ preventScroll: true });
     }, 80);
   }
 
@@ -466,6 +471,14 @@ export function renderSender(root, ctx = {}) {
       onClick: () => copyWithToast(joinUrl, t('sender.linkCopied'))
     }, icon('copy'), t('sender.copyLink'));
 
+    // Shown only in the TV layout (CSS hides it on phones/desktop) so the
+    // 6-digit security code can also be copied with just the remote's OK key.
+    const copyCodeButton = h('button', {
+      class: 'btn btn-soft btn-sm copy-code-btn',
+      type: 'button',
+      onClick: () => copyWithToast(pairingCode ? String(pairingCode) : '', t('sender.codeCopied'))
+    }, icon('copy'), t('sender.copyCode'));
+
     const regenButton = h('button', {
       class: 'btn btn-ghost regen-code-btn',
       type: 'button',
@@ -491,20 +504,22 @@ export function renderSender(root, ctx = {}) {
               h('p', null, t('sender.qrDesc'))
             )
           ),
-          h('div', { class: 'qr-shell' },
-            qrDataUrl
-              ? h('img', { class: 'qr-image', src: qrDataUrl, alt: t('sender.qrAlt'), width: '720', height: '720' })
-              : h('div', { class: 'qr-placeholder' }, icon('qr')),
-            h('div', { class: 'qr-status-pill' },
-              h('span', { class: 'pulse-dot' }),
-              t('sender.waitingPill')
+          // On phones/desktop the room code sits right under the QR; the TV layout
+          // places it beside the QR so the whole waiting page fits one screen.
+          h('div', { class: 'qr-main' },
+            h('div', { class: 'qr-shell' },
+              qrDataUrl
+                ? h('img', { class: 'qr-image', src: qrDataUrl, alt: t('sender.qrAlt'), width: '720', height: '720' })
+                : h('div', { class: 'qr-placeholder' }, icon('qr')),
+              h('div', { class: 'qr-status-pill' },
+                h('span', { class: 'pulse-dot' }),
+                t('sender.waitingPill')
+              )
+            ),
+            h('div', { class: 'qr-room-code' },
+              h('span', { class: 'qr-room-code-label' }, t('sender.roomCodeLabel')),
+              h('code', { class: 'qr-room-code-value', dir: 'ltr' }, room?.displayCode || '—')
             )
-          ),
-          // The room code sits right under the QR so it can be read aloud/typed
-          // without using the QR at all.
-          h('div', { class: 'qr-room-code' },
-            h('span', { class: 'qr-room-code-label' }, t('sender.roomCodeLabel')),
-            h('code', { class: 'qr-room-code-value', dir: 'ltr' }, room?.displayCode || '—')
           ),
           h('div', { class: 'link-box' },
             linkText,
@@ -526,7 +541,7 @@ export function renderSender(root, ctx = {}) {
             )
           ),
           codeHost,
-          h('div', { class: 'code-actions' }, regenButton, closeButton),
+          h('div', { class: 'code-actions' }, copyCodeButton, regenButton, closeButton),
           h('div', { class: 'session-facts' },
             h('div', { class: 'fact-row' },
               h('span', null, t('sender.ttlLabel')),

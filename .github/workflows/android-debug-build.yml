@@ -1,8 +1,11 @@
-﻿# Builds the dropFile Host Android app (debug APK) and runs the JVM unit tests
+# Builds the dropFile Host Android apps (debug APKs) and runs the JVM unit tests
 # for the embedded server on a GitHub-hosted Linux runner. Push the repository,
 # run the "Build dropFile Host (Android APK)" workflow from the Actions tab and
-# download the `DropFileHost-android-debug-apk` artifact. The APK is debug
-# signed, so it installs on any phone with "install unknown apps" allowed.
+# download the artifacts:
+#   - DropFileHost-android-debug-apk     (phones / tablets: app.dropfile.host)
+#   - DropFileHost-androidtv-debug-apk   (Android TV: app.dropfile.host.tv)
+# The APKs are debug signed, so they install on any device with "install
+# unknown apps" allowed.
 name: Build dropFile Host (Android APK)
 
 on:
@@ -45,15 +48,24 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Unit tests and debug build
-        run: bash ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleDebug
+      - name: Unit tests and debug build (phone + TV)
+        run: bash ./gradlew --no-daemon --stacktrace test assembleDebug
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk ../DropFileHost-android-debug.apk
+      - name: Rename APKs
+        run: |
+          cp app/build/outputs/apk/phone/debug/app-phone-debug.apk ../DropFileHost-android-debug.apk
+          cp app/build/outputs/apk/tv/debug/app-tv-debug.apk ../DropFileHost-androidtv-debug.apk
 
-      - name: Upload artifact
+      - name: Upload phone APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: DropFileHost-android-debug-apk
           path: DropFileHost-android-debug.apk
+          if-no-files-found: error
+
+      - name: Upload Android TV APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DropFileHost-androidtv-debug-apk
+          path: DropFileHost-androidtv-debug.apk
           if-no-files-found: error

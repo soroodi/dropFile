@@ -1375,6 +1375,207 @@ async function main() {
     await androidCtx.close();
 
     // -----------------------------------------------------------------------
+    // 14c. Android TV build: 10-foot layout + remote (D-pad) navigation
+    // -----------------------------------------------------------------------
+    step('Android TV: one-screen layout and D-pad focus navigation (no mouse)');
+    const ANDROID_TV_UA =
+      'Mozilla/5.0 (Linux; Android 12; BRAVIA 4K GB) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36 DropFileHostApp/Android DropFileHostTV';
+    const tvCtx = await browser.newContext({
+      viewport: { width: 960, height: 540 },
+      deviceScaleFactor: 1,
+      hasTouch: false,
+      userAgent: ANDROID_TV_UA,
+      locale: 'en-US'
+    });
+    // Simulate the native Android clipboard bridge (core.js copyText uses it on the
+    // real app; returning false here lets the browser clipboard check run as well).
+    await tvCtx.addInitScript(() => {
+      window.DropFileHost = {
+        copyText(value) {
+          window.__bridgeCopies = (window.__bridgeCopies || []).concat(String(value));
+          return false;
+        }
+      };
+    });
+    await seedPrefs(tvCtx, { lang: 'en', theme: 'dark' });
+    await tvCtx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseUrl }).catch(() => {});
+    const tvPage = await tvCtx.newPage();
+    const tvErrors = watchPage(tvPage, 'android-tv');
+    const tvActive = () =>
+      tvPage.evaluate(() => {
+        const el = document.activeElement;
+        return el
+          ? {
+              cls: typeof el.className === 'string' ? el.className : '',
+              id: el.id || '',
+              tag: el.tagName,
+              text: (el.textContent || '').trim().slice(0, 80)
+            }
+          : null;
+      });
+
+    await tvPage.goto(`${baseUrl}/send`, { waitUntil: 'networkidle' });
+    await tvPage.waitForSelector('.setup-card');
+    await tvPage.waitForTimeout(150);
+    assert.equal(
+      await tvPage.evaluate(() => document.documentElement.classList.contains('tv-ui')),
+      true,
+      'DropFileHostTV user agent must switch the web UI into TV mode'
+    );
+    assert.equal(await tvPage.locator('.topbar-brand').getAttribute('href'), '/send');
+    assert.ok((await tvActive()).cls.includes('btn-primary'), 'the Create room button must get initial TV focus');
+    const tvSetupFit = await tvPage.evaluate(() => {
+      const el = document.activeElement;
+      const style = el ? getComputedStyle(el) : null;
+      return {
+        scrollH: document.documentElement.scrollHeight,
+        innerH: window.innerHeight,
+        scrollW: document.documentElement.scrollWidth,
+        innerW: window.innerWidth,
+        outlineStyle: style ? style.outlineStyle : 'none',
+        outlineWidth: style ? parseFloat(style.outlineWidth) || 0 : 0
+      };
+    });
+    assert.ok(tvSetupFit.scrollH <= tvSetupFit.innerH + 1, 'TV setup page must fit one screen');
+    assert.ok(tvSetupFit.scrollW <= tvSetupFit.innerW + 1, 'TV setup page must not scroll horizontally');
+    assert.ok(
+      tvSetupFit.outlineStyle !== 'none' && tvSetupFit.outlineWidth >= 2,
+      'focused TV control must show a clear focus ring'
+    );
+    await screenshot(tvPage, '31-androidtv-setup');
+
+    // D-pad up/down moves focus between the name field and the main button.
+    await tvPage.keyboard.press('ArrowUp');
+    assert.equal((await tvActive()).id, 'hostName', 'ArrowUp from Create room focuses the device name field');
+    await tvPage.keyboard.press('ArrowDown');
+    assert.ok((await tvActive()).cls.includes('btn-primary'), 'ArrowDown returns focus to Create room');
+    await tvPage.keyboard.press('Enter');
+    await tvPage.waitForSelector('.waiting-page');
+    await tvPage.waitForFunction(() => document.querySelectorAll('.pair-digit').length === 6);
+    await tvPage.waitForTimeout(120);
+
+    step('Android TV waiting page: fits the screen, Copy link/code work with OK/Enter');
+    const tvSecurity = (await tvPage.locator('.pair-digit').allInnerTexts()).join('').trim();
+    const tvWaiting = await tvPage.evaluate(() => ({
+      scrollH: document.documentElement.scrollHeight,
+      innerH: window.innerHeight,
+      scrollW: document.documentElement.scrollWidth,
+      innerW: window.innerWidth,
+      codeLines: Math.round(
+        document.querySelector('.qr-room-code-value').getBoundingClientRect().height /
+          (parseFloat(getComputedStyle(document.querySelector('.qr-room-code-value')).lineHeight) || 40)
+      )
+    }));
+    assert.ok(tvWaiting.scrollH <= tvWaiting.innerH + 1, 'TV waiting page must fit one screen');
+    assert.ok(tvWaiting.scrollW <= tvWaiting.innerW + 1, 'TV waiting page must not scroll horizontally');
+    assert.ok((await tvActive()).cls.includes('copy-link-btn'), 'Copy link must be focused by default on the waiting page');
+    const tvRoomUrl = (await tvPage.locator('.link-text').innerText()).trim();
+    await tvPage.keyboard.press('Enter');
+    await tvPage.waitForFunction(() =>
+      Array.from(document.querySelectorAll('.toast-success')).some((el) => /copied/i.test(el.textContent || ''))
+    );
+    assert.equal(
+      await tvPage.evaluate(() => navigator.clipboard.readText()),
+      tvRoomUrl,
+      'Enter (remote OK) on Copy link copies the room URL to the clipboard'
+    );
+    assert.deepEqual(
+      await tvPage.evaluate(() => window.__bridgeCopies || []),
+      [tvRoomUrl],
+      'the native Android clipboard bridge is used for Copy link'
+    );
+    // Reach the TV-only Copy code button with the D-pad (no mouse) and copy it.
+    let tvCodeFocused = false;
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowUp']) {
+      await tvPage.keyboard.press(key);
+      if ((await tvActive()).cls.includes('copy-code-btn')) {
+        tvCodeFocused = true;
+        break;
+      }
+    }
+    assert.ok(tvCodeFocused, 'D-pad must be able to reach the Copy code button');
+    await tvPage.keyboard.press('Enter');
+    await tvPage.waitForFunction(() =>
+      Array.from(document.querySelectorAll('.toast-success')).some((el) => /Security code copied/i.test(el.textContent || ''))
+    );
+    assert.equal(
+      await tvPage.evaluate(() => navigator.clipboard.readText()),
+      tvSecurity,
+      'Enter (remote OK) on Copy code copies the 6-digit security code'
+    );
+    assert.ok(
+      (await tvPage.evaluate(() => window.__bridgeCopies || [])).includes(tvSecurity),
+      'the native Android clipboard bridge receives the copied security code'
+    );
+    await screenshot(tvPage, '32-androidtv-waiting');
+
+    const tvCode = (await tvPage.locator('.qr-room-code-value').innerText()).trim().replace('-', '');
+    const tvPairRes = await fetch(`${baseUrl}/api/rooms/${tvCode}/pair`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: tvSecurity, name: 'Phone guest', type: 'Android' })
+    });
+    assert.equal(tvPairRes.status, 200, 'TV room pairing should succeed');
+    const tvPair = await tvPairRes.json();
+    await tvPage.waitForSelector('.shared-room', { timeout: 8000 });
+    await tvPage.waitForTimeout(150);
+    assert.ok(
+      (await tvActive()).cls.includes('filter-tab'),
+      'shared room opens with focus on the room items filters'
+    );
+
+    step('Android TV shared room: incoming text focuses Copy; OK copies without a mouse');
+    const tvText = 'Hello TV! copy this with the remote';
+    const tvTextRes = await fetch(`${baseUrl}/api/rooms/${tvCode}/text`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tvPair.guestToken}` },
+      body: JSON.stringify({ text: tvText })
+    });
+    assert.ok(tvTextRes.status === 200 || tvTextRes.status === 201, `text send status ${tvTextRes.status}`);
+    await tvPage.waitForSelector('.received-text-item');
+    await tvPage.waitForTimeout(200);
+    assert.ok(
+      (await tvActive()).cls.includes('copy-btn'),
+      'a newly received text focuses its Copy button so one OK press copies it'
+    );
+    const tvRoomFit = await tvPage.evaluate(() => ({
+      scrollH: document.documentElement.scrollHeight,
+      innerH: window.innerHeight,
+      scrollW: document.documentElement.scrollWidth,
+      innerW: window.innerWidth
+    }));
+    assert.ok(tvRoomFit.scrollH <= tvRoomFit.innerH + 1, 'TV shared room must fit one screen');
+    assert.ok(tvRoomFit.scrollW <= tvRoomFit.innerW + 1, 'TV shared room must not scroll horizontally');
+    await tvPage.keyboard.press('Enter');
+    await tvPage.waitForFunction(() =>
+      Array.from(document.querySelectorAll('.toast-success')).some((el) => /copied/i.test(el.textContent || ''))
+    );
+    assert.equal(
+      await tvPage.evaluate(() => navigator.clipboard.readText()),
+      tvText,
+      'Enter (remote OK) on the item Copy button copies the received text'
+    );
+    assert.ok(
+      (await tvPage.evaluate(() => window.__bridgeCopies || [])).includes(tvText),
+      'the native Android clipboard bridge receives the copied received text'
+    );
+    // D-pad left/right moves focus out of the list to the filters / share tools.
+    const beforeNav = await tvActive();
+    await tvPage.keyboard.press('ArrowUp');
+    const afterNav = await tvActive();
+    assert.notEqual(`${afterNav.tag}.${afterNav.cls}.${afterNav.text}`, `${beforeNav.tag}.${beforeNav.cls}.${beforeNav.text}`);
+    await tvPage.evaluate(() => window.__dropfileBack());
+    await tvPage.waitForSelector('.modal-sm');
+    await tvPage.waitForTimeout(150);
+    assert.ok(
+      (await tvActive()).cls.includes('btn'),
+      'opening a dialog moves TV focus into the dialog'
+    );
+    await screenshot(tvPage, '33-androidtv-room');
+    errors.push(...tvErrors);
+    await tvCtx.close();
+
+    // -----------------------------------------------------------------------
     // 15. Console / page errors
     // -----------------------------------------------------------------------
     step('Checking browser console and page errors');

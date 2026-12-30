@@ -366,6 +366,17 @@ export async function copyText(value) {
   const text = String(value ?? '');
   if (!text) return false;
 
+  // Native host bridge (Android app, including the Android TV build): copy via
+  // the system clipboard so it works inside the WebView even when the click comes
+  // from a remote-control key instead of a touch/trusted browser gesture.
+  try {
+    if (window.DropFileHost && typeof window.DropFileHost.copyText === 'function') {
+      if (window.DropFileHost.copyText(text)) return true;
+    }
+  } catch {
+    // Ignore bridge errors and fall through to the web clipboard APIs.
+  }
+
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);

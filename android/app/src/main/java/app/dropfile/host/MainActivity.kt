@@ -9,6 +9,9 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -19,12 +22,14 @@ import android.os.Bundle
 import android.os.Message
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -45,6 +50,13 @@ import android.widget.Toast
 class MainActivity : Activity(), HostController.Listener {
     private val controller: HostController by lazy {
         (application as DropFileApplication).hostController
+    }
+
+    // True for the Android TV build and whenever running on a television/box.
+    private val isTv: Boolean by lazy {
+        resources.getBoolean(R.bool.is_tv_build) ||
+            packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            packageManager.hasSystemFeature("android.hardware.type.television")
     }
 
     private lateinit var root: FrameLayout
@@ -126,13 +138,21 @@ class MainActivity : Activity(), HostController.Listener {
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     private fun createWebView(): WebView {
         return WebView(this).apply {
             setBackgroundColor(getColor(R.color.window_bg))
             // Lets the web UI know it runs inside the host app (e.g. "Back to home"
-            // on the ended screen returns to the app's first screen, /send).
-            settings.userAgentString = settings.userAgentString + " DropFileHostApp/Android"
+            // on the ended screen returns to the app's first screen, /send). The TV
+            // build adds a second token that switches the web UI to its 10-foot,
+            // remote-control (D-pad) layout.
+            val baseUa = settings.userAgentString + " DropFileHostApp/Android"
+            settings.userAgentString = if (isTv) "$baseUa DropFileHostTV" else baseUa
+            if (isTv) {
+                isFocusable = true
+                isFocusableInTouchMode = true
+            }
+            addJavascriptInterface(HostBridge(), "DropFileHost")
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.setSupportZoom(false)
@@ -366,6 +386,26 @@ class MainActivity : Activity(), HostController.Listener {
         }
     }
 
+    /**
+     * Android TV remote fallback: when the WebView does not turn the remote's
+     * center/OK key into a click on the focused control, activate it from here.
+     * (If the WebView already handled the key natively this method is not called.)
+     */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (isTv && !fatal && ::webView.isInitialized && webView.hasFocus() &&
+            (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)
+        ) {
+            if (event == null || event.repeatCount == 0) {
+                try {
+                    webView.evaluateJavascript(TV_ACTIVATE_JS, null)
+                } catch (_: Throwable) {
+                }
+            }
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
     /** Closes the app from its main screen: stops hosting and removes the task. */
     private fun exitApp() {
         try {
@@ -467,6 +507,12 @@ class MainActivity : Activity(), HostController.Listener {
         messageButton.text = button
         messageAction = action
         messageOverlay.visibility = View.VISIBLE
+        // Keep the native fallback dialog reachable with a TV remote.
+        try {
+            messageButton.isFocusable = true
+            messageButton.requestFocus()
+        } catch (_: Throwable) {
+        }
     }
 
     /** Clears stale web storage from a previous server run, then loads the host page. */
@@ -579,6 +625,12 @@ class MainActivity : Activity(), HostController.Listener {
             }
             pageLoaded = true
             render()
+            if (isTv) {
+                try {
+                    view.requestFocus()
+                } catch (_: Throwable) {
+                }
+            }
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -740,11 +792,33 @@ class MainActivity : Activity(), HostController.Listener {
         }
     }
 
+    /**
+     * Clipboard bridge used by the web UI (core.js copyText()). Copying through
+     * the Android clipboard works on Android TV as well, where WebView clipboard
+     * APIs are unreliable for clicks triggered by a remote-control key.
+     */
+    private inner class HostBridge {
+        @JavascriptInterface
+        fun copyText(value: String?): Boolean {
+            val text = value ?: return false
+            if (text.isEmpty()) return false
+            return try {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("dropFile", text))
+                true
+            } catch (_: Throwable) {
+                false
+            }
+        }
+    }
+
     companion object {
         private const val REQUEST_FILE_CHOOSER = 101
         private const val REQUEST_CAMERA_PERMISSION = 102
         private const val REQUEST_NOTIFICATIONS = 103
         private const val BACK_JS =
             "(function(){try{var r=(typeof window.__dropfileBack==='function')?String(window.__dropfileBack()):'exit';return r==='handled'?'handled':'exit';}catch(e){return 'exit';}})()"
+        private const val TV_ACTIVATE_JS =
+            "(function(){try{if(typeof window.__dropfileTvActivate==='function'&&window.__dropfileTvActivate())return true;var el=document.activeElement;if(!el||el===document.body)return false;var t=el.tagName;if(t==='TEXTAREA'||t==='SELECT')return false;if(t==='INPUT'&&!/^(button|submit|checkbox|radio|file|reset)$/i.test(el.type||'text'))return false;if(typeof el.click==='function'){el.click();return true;}return false;}catch(e){return false;}})()"
     }
 }

@@ -11,8 +11,26 @@ android {
         applicationId = "app.dropfile.host"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.0.5"
+    }
+
+    // Two installable builds from the same code base:
+    //  - phone: the regular dropFile Host app (applicationId app.dropfile.host)
+    //  - tv:    Android TV edition (app.dropfile.host.tv) with a Leanback launcher
+    //           entry, a TV banner, landscape orientation and the 10-foot web UI.
+    flavorDimensions += "form"
+    productFlavors {
+        create("phone") {
+            dimension = "form"
+            resValue("bool", "is_tv_build", "false")
+        }
+        create("tv") {
+            dimension = "form"
+            applicationIdSuffix = ".tv"
+            versionNameSuffix = "-tv"
+            resValue("bool", "is_tv_build", "true")
+        }
     }
 
     // A pinned debug keystore (standard debug credentials) so every CI build
